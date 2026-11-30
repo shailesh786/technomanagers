@@ -21,6 +21,7 @@ import type { CSSProperties } from 'react';
 import { useCohortSettings } from '@/hooks/useCohortSettings';
 import CohortTestimonials from '@/components/cohort/CohortTestimonials';
 import InstructorCard from '@/components/cohort/InstructorCard';
+import { NEXT_COHORT_START_ISO, NEXT_COHORT_START_LABEL, NEXT_COHORT_START_SHORT } from '@/lib/cohort-schedule';
 import type { CohortTestimonial } from '@/types';
 import {
   ArrowRight, Check, X, Calendar, Clock, Video, Monitor, Mic, Trophy,
@@ -322,7 +323,7 @@ const INCLUDED = [
   'Final capstone deck (10–12 slides) + recorded demo video',
   '🎤 Live Demo Day + Best Project awards + speed interviews',
   'Certificate of completion',
-  'Async course access + alumni community + job board',
+  'Async course access + alumni community',
   'All session recordings + bonus content vault',
 ];
 
@@ -338,6 +339,8 @@ const OUTCOMES = [
 ];
 
 const FAQS: [string, string][] = [
+  ['When does the next cohort start?',
+    'Cohort 4 starts on Saturday, 9 January 2027. It runs for 12 weeks on weekends: Saturday and Sunday, 10:30 AM–12:30 PM and 2:30–4:30 PM IST.'],
   ['Who is this AI product management cohort for?',
     'Product managers moving into AI PM roles, mid-to-senior PMs (3–10 years) who want to lead AI initiatives, and engineers, data scientists and designers pivoting into AI product management. It also suits anyone preparing for AI PM interviews who wants a structured, mentor-led path instead of scattered tutorials.'],
   ['Who teaches the cohort?',
@@ -379,7 +382,7 @@ const COMPARISON: Array<[string, string, string]> = [
   ['SDD + AI Agents + UX', '✕', 'Spec-Driven Development, Agents deep dive (MCP, A2A), UI/UX for AI'],
   ['AI Case Studies (B2C + B2B)', 'PDF book only', '4 hrs of live case study discussion with frameworks'],
   ['Tools: n8n, Claude Skills, Lovable', 'Lovable demo only', 'Hands-on with all three + deployment'],
-  ['Peer community', '✕', 'Alumni network + job board'],
+  ['Peer community', '✕', 'Alumni network'],
   ['Best for', 'Learning AI PM concepts at your own speed', 'Getting job-ready with proof of work + portfolio'],
 ];
 
@@ -511,13 +514,26 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
         />
         <div className={`${PAGE_WRAP} py-12 md:py-14 relative grid lg:grid-cols-5 gap-12 items-center`}>
           <div className="lg:col-span-3 space-y-6">
-            <span
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold"
-              style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', ...heading }}
+            {/* Cohort + start date, the first thing a visitor should read. The
+                date sits in its own solid accent pill so it can't be missed. */}
+            <div
+              className="inline-flex items-center gap-3 p-1.5 pl-4 rounded-full text-sm font-semibold"
+              style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.2)', ...heading }}
             >
-              <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: C.cyan2 }} />
-              Registration Open for Cohort 4: Weekend Cohort
-            </span>
+              <span className="inline-flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: C.cyan2 }} />
+                <span>
+                  <span className="hidden sm:inline">Registration Open · </span>Cohort 4
+                </span>
+              </span>
+              <span
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap"
+                style={{ background: C.cyan2, color: C.navy }}
+              >
+                <Calendar className="w-4 h-4" aria-hidden />
+                Starts <time dateTime={NEXT_COHORT_START_ISO}>{NEXT_COHORT_START_SHORT}</time>
+              </span>
+            </div>
             {/* The {' '} before each <br/> keeps textContent readable —
                 without them crawlers see "Job ReadyAI First…" glued together. */}
             <h1 className="text-4xl md:text-6xl font-extrabold leading-[1.05]" style={heading}>
@@ -559,12 +575,13 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
       <section style={{ background: C.light, borderTop: `1px solid ${C.border}`, borderBottom: `1px solid ${C.border}` }}>
         <div className={`${PAGE_WRAP} py-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm`} style={{ color: C.body }}>
           {[
-            [Calendar, <><b style={{ color: C.text }}>Weekend Cohort:</b> Sat + Sun · 10:30 AM–12:30 PM &amp; 2:30–4:30 PM IST</>],
+            [Calendar, <><b style={{ color: C.text }}>Starts:</b> <time dateTime={NEXT_COHORT_START_ISO}>{NEXT_COHORT_START_LABEL}</time></>],
+            [Clock, <><b style={{ color: C.text }}>Weekend Cohort:</b> Sat + Sun · 10:30 AM–12:30 PM &amp; 2:30–4:30 PM IST</>],
             [Video, <><b>45 live sessions</b></>],
             [Mic, <>Live <b>Demo Day</b> + certificate</>],
             [BookOpen, <><b>10 Interview Prep</b> + 10 Demo Sessions</>],
             [Trophy, <>Portfolio-ready <b>AI product</b> capstone</>],
-            [Users, <>Alumni community + job board</>],
+            [Users, <>Alumni community</>],
           ].map(([Icon, label]: any, i) => (
             <div key={i} className="flex items-center gap-2">
               <Icon className="w-4 h-4 shrink-0" style={{ color: C.cyan }} />
@@ -650,7 +667,7 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
                     <th className="text-left p-4 bg-white" />
                     <th className="text-left p-4 font-bold" style={{ ...heading, background: C.light, color: C.body }}>Self-Paced Course</th>
                     <th className="text-left p-4 font-bold" style={{ ...heading, background: C.navy, color: '#fff' }}>
-                      12-Week Live Cohort<br /><span className="text-xs font-normal opacity-90">Starts Soon</span>
+                      12-Week Live Cohort<br /><span className="text-xs font-normal opacity-90">Starts <time dateTime={NEXT_COHORT_START_ISO}>{NEXT_COHORT_START_LABEL}</time></span>
                     </th>
                   </tr>
                 </thead>
@@ -782,7 +799,7 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
             </div>
             <div className="rounded-2xl p-5 space-y-3 text-sm" style={{ background: '#fff', border: `1px solid ${C.border}` }}>
               {[
-                [Calendar, '12 weeks · Live cohort'],
+                [Calendar, <><b style={{ color: C.text }}>Starts {NEXT_COHORT_START_LABEL}</b> · 12-week live cohort</>],
                 [Clock, <><b style={{ color: C.text }}>Weekend Cohort:</b> Sat + Sun · 10:30–12:30 &amp; 2:30–4:30 PM IST</>],
                 [Video, '45 live sessions + recordings'],
                 [Monitor, '10 hands-on Demo sessions'],
@@ -801,7 +818,7 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
                 'Working RAG + AI Agent prototype',
                 'Eval framework + golden test set',
                 'AI PM interview preparation',
-                'Alumni community + job board',
+                'Alumni community',
               ].map((t, i) => (
                 <div key={i} className="flex items-start gap-2">
                   <Check className="w-4 h-4 shrink-0 mt-0.5" style={{ color: C.success }} />

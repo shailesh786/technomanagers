@@ -18,6 +18,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { NEXT_COHORT_START_SHORT } from '@/lib/cohort-schedule';
 import { useState } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 
@@ -48,7 +49,8 @@ export default function CohortAnnouncementBar() {
         <Link href="/cohort" className="group inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center">
           <span className="h-2 w-2 flex-none animate-pulse rounded-full bg-white" aria-hidden />
           <span className="font-semibold">Registration for Cohort 4 is now open</span>
-          <span className="hidden text-white/80 sm:inline">· Weekend batch, Sat + Sun</span>
+          <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-primary">Starts {NEXT_COHORT_START_SHORT}</span>
+          <span className="hidden text-white/80 md:inline">Weekend batch</span>
           <span className="inline-flex items-center gap-1 font-semibold underline underline-offset-4 decoration-white/50 group-hover:decoration-white">
             Apply now <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </span>

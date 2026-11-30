@@ -23,6 +23,7 @@ import {
 } from '@/components/cohort/InstructorCard';
 import { createSupabasePublicClient } from '@/lib/supabase/public';
 import { TESTIMONIAL_COLUMNS } from '@/lib/cohort-testimonials';
+import { NEXT_COHORT_START_ISO } from '@/lib/cohort-schedule';
 import type { CohortTestimonial } from '@/types';
 
 export const revalidate = 300;
@@ -113,12 +114,13 @@ function courseJsonLd(siteUrl: string) {
       'AI product go-to-market',
     ],
     // One instance per batch — only the weekend cohort runs, matching the
-    // schedule shown in the page's trust bar.
+    // start date and schedule shown in the page's trust bar.
     hasCourseInstance: [
       { name: 'Weekend Cohort', days: ['Saturday', 'Sunday'] },
     ].map(({ name, days }) => ({
       '@type': 'CourseInstance',
       name,
+      startDate: NEXT_COHORT_START_ISO,
       courseMode: 'online',
       courseWorkload: 'PT8H',     // 8 hours per week — ISO 8601 time durations need the 'T'
       courseSchedule: {
