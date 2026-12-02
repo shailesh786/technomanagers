@@ -8,7 +8,7 @@ import type { Question } from '@/types';
 // vi.mock factories are hoisted above imports, so anything they close over
 // has to be created with vi.hoisted.
 const { access, state } = vi.hoisted(() => ({
-  access: { recordView: vi.fn(() => true), isExhausted: false, isViewed: vi.fn(() => false), setGateOpen: vi.fn() },
+  access: { recordView: vi.fn(() => true), isExhausted: false, isViewed: vi.fn(() => false), setGateOpen: vi.fn(), openGate: vi.fn() },
   state: { user: null as null | { id: string } },
 }));
 
@@ -93,6 +93,7 @@ const renderPage = (related: RelatedCluster[] = clusters) =>
 beforeEach(() => {
   access.isExhausted = false;
   access.setGateOpen.mockClear();
+  access.openGate.mockClear();
   state.user = null;
 });
 
@@ -114,7 +115,7 @@ describe('QuestionDetailClient — content in the HTML', () => {
     access.isExhausted = true;
     renderPage();
     fireEvent.click(screen.getByRole('button', { name: /show answer/i }));
-    expect(access.setGateOpen).toHaveBeenCalledWith(true);
+    expect(access.openGate).toHaveBeenCalledWith('answer_locked');
     expect(screen.getByText(question.sample_answer)).not.toBeVisible();
   });
 

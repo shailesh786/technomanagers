@@ -48,7 +48,7 @@ vi.mock('@/contexts/AuthContext', () => ({
   }),
 }));
 vi.mock('@/contexts/QuestionAccessContext', () => ({
-  useQuestionAccess: () => ({ setGateOpen: vi.fn() }),
+  useQuestionAccess: () => ({ setGateOpen: vi.fn(), openGate: vi.fn() }),
 }));
 vi.mock('@/hooks/useComments', () => ({
   useAddComment: () => ({ mutate: vi.fn(), isPending: false }),

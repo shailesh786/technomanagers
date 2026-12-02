@@ -12,6 +12,7 @@
 import { Star, ArrowRight, Video, Clock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { CoachingService } from '@/types';
+import { trackAttrs } from '@/lib/analytics';
 
 interface CoachingCardProps {
   service: CoachingService;
@@ -23,6 +24,7 @@ export default function CoachingCard({ service }: CoachingCardProps) {
       href={service.external_url}
       target="_blank"
       rel="noopener noreferrer"
+      {...trackAttrs('coaching_service_click', { service: service.title })}
       className="group block rounded-xl border bg-coaching p-5 shadow-sm hover:shadow-md transition-all duration-200 relative"
     >
       {service.badge_text && (

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED = 'June 3, 2026';
+const LAST_UPDATED = 'December 3, 2026';
 const CONTACT_EMAIL = 's.shailesh1995@gmail.com';
 
 export default function PrivacyPolicy() {
@@ -85,8 +85,11 @@ export default function PrivacyPolicy() {
           <h2 className="font-heading font-semibold text-xl text-foreground">3. Cookies and Tracking</h2>
           <p>
             We use cookies to keep you signed in and to maintain your authenticated session. We also
-            use analytics services (such as Vercel Analytics and Speed Insights) to understand how
-            the platform is used and to improve performance. You can control cookies through your
+            use analytics services (Vercel Analytics, Speed Insights and PostHog) to understand how
+            the platform is used and to improve performance. PostHog stores an identifier in your
+            browser and may record your session (page views, clicks and scrolling) so we can see
+            where the site is confusing; text you type into forms is masked and never recorded.
+            You can control cookies through your
             browser settings, though disabling them may affect functionality such as staying signed
             in.
           </p>
@@ -105,6 +108,10 @@ export default function PrivacyPolicy() {
             </li>
             <li>
               <strong className="text-foreground">Vercel</strong> — for hosting and analytics;
+            </li>
+            <li>
+              <strong className="text-foreground">PostHog</strong> — for product analytics and
+              session recordings (hosted in the United States);
             </li>
             <li>
               <strong className="text-foreground">Google</strong> — for OAuth sign-in.

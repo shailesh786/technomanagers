@@ -21,6 +21,7 @@
 
 import Image from 'next/image';
 import type { ComponentProps, ReactNode } from 'react';
+import { trackAttrs } from '@/lib/analytics';
 
 export const INSTRUCTOR_NAME = 'Shailesh Sharma';
 export const INSTRUCTOR_YOUTUBE_URL = 'https://www.youtube.com/@technomanagers';
@@ -64,10 +65,11 @@ function LinkedInIcon(props: ComponentProps<'svg'>) {
  * the accessible name comes from `label`; `title` gives sighted users the same
  * text on hover, which is where the "1M+ views" figure lives.
  */
-function SocialButton({ href, label, children }: { href: string; label: string; children: ReactNode }) {
+function SocialButton({ href, label, network, children }: { href: string; label: string; network: 'youtube' | 'linkedin'; children: ReactNode }) {
   return (
     <a
       href={href}
+      {...trackAttrs('cohort_instructor_link_click', { network })}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
@@ -127,10 +129,10 @@ export default function InstructorCard({
             </div>
           </div>
           <div className="flex gap-2 shrink-0 pt-[3px]">
-            <SocialButton href={youtubeUrl} label="YouTube · 1M+ views">
+            <SocialButton href={youtubeUrl} label="YouTube · 1M+ views" network="youtube">
               <YouTubeIcon className="w-[15px] h-[15px]" />
             </SocialButton>
-            <SocialButton href={linkedinUrl} label="LinkedIn">
+            <SocialButton href={linkedinUrl} label="LinkedIn" network="linkedin">
               <LinkedInIcon className="w-[14px] h-[14px]" />
             </SocialButton>
           </div>

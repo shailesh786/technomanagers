@@ -18,6 +18,7 @@ import CommentsSection from '@/components/questions/CommentsSection';
 import RelatedQuestions from '@/components/questions/RelatedQuestions';
 import CoursePromoCard from '@/components/courses/CoursePromoCard';
 import type { CoursePromo } from '@/lib/course-pages';
+import { track } from '@/lib/analytics';
 import { categoryHref, companyHref, type QuestionNeighbours, type RelatedCluster } from '@/lib/related-questions';
 
 const difficultyColors: Record<string, string> = {
@@ -39,7 +40,7 @@ export default function QuestionDetailClient({ id, clusters, neighbours, courseP
   const router = useRouter();
   const { data: question, isLoading } = useQuestion(id);
   const { user } = useAuth();
-  const { recordView, isExhausted, isViewed, setGateOpen } = useQuestionAccess();
+  const { recordView, isExhausted, isViewed, openGate } = useQuestionAccess();
   const { data: savedIds = [] } = useSavedQuestions(user?.id);
   const save = useSaveQuestion();
   const unsave = useUnsaveQuestion();
@@ -65,6 +66,21 @@ export default function QuestionDetailClient({ id, clusters, neighbours, courseP
       }
     }
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // One event per question actually shown (not per gated redirect), carrying
+  // the tags so engagement can be compared by topic and by answer coverage.
+  const loadedId = question?.id;
+  useEffect(() => {
+    if (!accessGranted || !question) return;
+    track('question_viewed', {
+      question_id: question.id,
+      has_answer: !!question.sample_answer?.trim(),
+      category: question.category?.[0],
+      company: question.company?.[0],
+      difficulty: question.difficulty,
+      signed_in: !!user,
+    });
+  }, [accessGranted, loadedId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (accessGranted === false) return null;
 
@@ -92,24 +108,29 @@ export default function QuestionDetailClient({ id, clusters, neighbours, courseP
 
   const isSaved = savedIds.includes(question.id);
 
-  const requireAuth = (action: () => void) => {
-    if (!user) { setGateOpen(true); return; }
+  const requireAuth = (reason: 'like' | 'save', action: () => void) => {
+    if (!user) { openGate(reason); return; }
     action();
   };
 
-  const handleLike = () => requireAuth(() => {
+  const handleLike = () => requireAuth('like', () => {
+    if (!userLiked) track('question_liked', { question_id: question.id, surface: 'detail' });
     toggleLike.mutate({ questionId: question.id, userId: user!.id });
   });
 
-  const handleToggleSave = () => requireAuth(() => {
+  const handleToggleSave = () => requireAuth('save', () => {
     if (isSaved) unsave.mutate({ userId: user!.id, questionId: question.id });
-    else save.mutate({ userId: user!.id, questionId: question.id });
+    else {
+      track('question_saved', { question_id: question.id, surface: 'detail' });
+      save.mutate({ userId: user!.id, questionId: question.id });
+    }
   });
 
   const handleShowAnswer = () => {
     // An already-viewed question keeps its answer readable even after the
     // free views run out — visitors get a true maxFreeViews answers.
-    if (!user && isExhausted && !isViewed(question.id)) { setGateOpen(true); return; }
+    if (!user && isExhausted && !isViewed(question.id)) { openGate('answer_locked'); return; }
+    if (!showAnswer) track('answer_revealed', { question_id: question.id, signed_in: !!user });
     setShowAnswer(!showAnswer);
   };
 

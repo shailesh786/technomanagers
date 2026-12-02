@@ -5,7 +5,7 @@
  * lib/cohort-application.ts, which the server route re-checks, so the two can
  * never disagree. Consent checkboxes start unticked and are never pre-filled.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -25,6 +25,7 @@ import {
   type CohortApplicationInput,
 } from '@/lib/cohort-application';
 import { COUNTRIES, countryByIso } from '@/lib/countries';
+import { track } from '@/lib/analytics';
 
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 
@@ -97,6 +98,7 @@ export default function CohortApplyForm() {
   const { user } = useAuth();
   const [done, setDone] = useState<{ emailSent: boolean; email: string } | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
+  const started = useRef(false);
 
   const {
     register,
@@ -144,12 +146,21 @@ export default function CohortApplyForm() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
+        track('cohort_apply_submit_failed', { reason: 'server', status: res.status });
         setServerError(json.error || 'Something went wrong. Please try again.');
         return;
       }
+      // Answers to the multiple-choice questions only — never name, email or phone.
+      track('cohort_application_submitted', {
+        current_role: values.currentRole,
+        experience: values.experience,
+        primary_goal: values.primaryGoal,
+        country: values.country,
+      });
       setDone({ emailSent: json.emailSent !== false, email: values.email.trim() });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
+      track('cohort_apply_submit_failed', { reason: 'network' });
       setServerError('Could not reach the server. Check your connection and try again.');
     }
   };
@@ -164,7 +175,7 @@ export default function CohortApplyForm() {
         </p>
         {done.emailSent && (
           <p className="text-muted-foreground">
-            A copy of your answers is on its way to <b>{done.email}</b>.
+            A copy of your answers is on its way to <b className="ph-mask">{done.email}</b>.
             If it isn&apos;t in your inbox in a few minutes, check spam or promotions.
           </p>
         )}
@@ -176,7 +187,19 @@ export default function CohortApplyForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-7">
+    <form
+      onSubmit={handleSubmit(onSubmit, (invalid) =>
+        // Which fields stopped the submit (field names only, never their values).
+        track('cohort_apply_submit_failed', { reason: 'validation', fields: Object.keys(invalid).sort().join(',') }),
+      )}
+      onFocusCapture={() => {
+        if (started.current) return;
+        started.current = true;
+        track('cohort_apply_form_started');
+      }}
+      noValidate
+      className="space-y-7"
+    >
       {/* Honeypot — hidden from people, irresistible to bots. */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>

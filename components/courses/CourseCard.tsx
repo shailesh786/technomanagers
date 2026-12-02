@@ -20,6 +20,7 @@ import { ArrowRight, BookOpen } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { courseHref } from '@/lib/course-links';
 import type { Course } from '@/types';
+import { trackAttrs } from '@/lib/analytics';
 
 interface CourseCardProps {
   course: Course;
@@ -27,6 +28,7 @@ interface CourseCardProps {
 
 export default function CourseCard({ course }: CourseCardProps) {
   const { href, external } = courseHref(course);
+  const tracking = trackAttrs('course_card_click', { course: course.title, external });
   const className = 'group block rounded-xl border bg-background overflow-hidden shadow-sm hover:shadow-md transition-all duration-200';
   const body = (
     <>
@@ -61,8 +63,8 @@ export default function CourseCard({ course }: CourseCardProps) {
   );
 
   return external ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>{body}</a>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={className} {...tracking}>{body}</a>
   ) : (
-    <Link href={href} className={className}>{body}</Link>
+    <Link href={href} className={className} {...tracking}>{body}</Link>
   );
 }
