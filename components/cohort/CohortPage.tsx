@@ -21,6 +21,7 @@ import type { CSSProperties } from 'react';
 import { useCohortSettings } from '@/hooks/useCohortSettings';
 import CohortTestimonials from '@/components/cohort/CohortTestimonials';
 import InstructorCard from '@/components/cohort/InstructorCard';
+import { track, trackAttrs, viewAttrs } from '@/lib/analytics';
 import { NEXT_COHORT_START_ISO, NEXT_COHORT_START_LABEL, NEXT_COHORT_START_SHORT } from '@/lib/cohort-schedule';
 import type { CohortTestimonial } from '@/types';
 import {
@@ -80,11 +81,15 @@ const body: CSSProperties = {};
 // cohort sections align with the navbar content on wide screens.
 const PAGE_WRAP = 'max-w-[1400px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12';
 
-function CTAPrimary({ children, href, light = false }: { children: React.ReactNode; href: string; light?: boolean }) {
+/** Where on the page a CTA sits — recorded with every Apply / WhatsApp click. */
+type CtaPlacement = 'hero' | 'sidebar' | 'final_cta' | 'mobile_bar';
+
+function CTAPrimary({ children, href, placement, light = false }: { children: React.ReactNode; href: string; placement: CtaPlacement; light?: boolean }) {
   return (
     <a
       href={href}
       {...linkTarget(href)}
+      {...trackAttrs('cohort_apply_click', { placement })}
       className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold transition hover:scale-[1.02] hover:shadow-lg"
       style={{
         ...heading,
@@ -98,10 +103,11 @@ function CTAPrimary({ children, href, light = false }: { children: React.ReactNo
   );
 }
 
-function CTASecondary({ children, href }: { children: React.ReactNode; href: string }) {
+function CTASecondary({ children, href, placement }: { children: React.ReactNode; href: string; placement: CtaPlacement }) {
   return (
     <a
       href={href}
+      {...trackAttrs('cohort_whatsapp_click', { placement })}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold transition hover:bg-white/10"
@@ -112,10 +118,11 @@ function CTASecondary({ children, href }: { children: React.ReactNode; href: str
   );
 }
 
-function CTAWhatsApp({ children = 'Ask on WhatsApp', href = WA_URL }: { children?: React.ReactNode; href?: string }) {
+function CTAWhatsApp({ children = 'Ask on WhatsApp', href = WA_URL, placement }: { children?: React.ReactNode; href?: string; placement: CtaPlacement }) {
   return (
     <a
       href={href}
+      {...trackAttrs('cohort_whatsapp_click', { placement })}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full font-semibold transition hover:opacity-90"
@@ -395,7 +402,13 @@ function WeekCard({ w }: { w: typeof PHASES[0]['weeks'][0] & { highlight?: boole
       className="rounded-2xl overflow-hidden transition"
       style={{ background: highlight ? C.cyanLight : '#fff', border: `1px solid ${highlight ? C.cyan : C.border}` }}
     >
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-4 p-5 text-left">
+      <button
+        onClick={() => {
+          if (!open) track('cohort_week_expanded', { week: w.n });
+          setOpen(!open);
+        }}
+        className="w-full flex items-center gap-4 p-5 text-left"
+      >
         <span
           className="px-3 py-1 rounded-full text-xs font-bold shrink-0"
           style={{ ...heading, background: highlight ? C.navy : C.cyanLight, color: highlight ? '#fff' : C.cyanDark, letterSpacing: '0.08em' }}
@@ -461,7 +474,13 @@ function FAQItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="rounded-2xl overflow-hidden" style={{ border: `1px solid ${C.border}`, background: '#fff' }}>
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-4 p-5 text-left">
+      <button
+        onClick={() => {
+          if (!open) track('cohort_faq_opened', { question: q });
+          setOpen(!open);
+        }}
+        className="w-full flex items-center gap-4 p-5 text-left"
+      >
         <span className="flex-1 font-semibold text-base md:text-lg" style={{ ...heading, color: C.text }}>{q}</span>
         <ChevronDown className={`w-5 h-5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} style={{ color: C.body }} />
       </button>
@@ -561,8 +580,8 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
               ))}
             </div>
             <div className="flex flex-wrap gap-3 pt-2">
-              <CTAPrimary href={applyUrl} light>Apply Now</CTAPrimary>
-              <CTASecondary href={waUrl}>Ask on WhatsApp</CTASecondary>
+              <CTAPrimary href={applyUrl} placement="hero" light>Apply Now</CTAPrimary>
+              <CTASecondary href={waUrl} placement="hero">Ask on WhatsApp</CTASecondary>
             </div>
           </div>
           <div className="lg:col-span-2 hidden lg:block">
@@ -595,7 +614,7 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
       <div className={`${PAGE_WRAP} py-16 grid lg:grid-cols-[1fr_340px] gap-10`}>
         <main className="space-y-24 min-w-0">
           {/* CURRICULUM */}
-          <section id="curriculum">
+          <section id="curriculum" {...viewAttrs('cohort_section_viewed', { section: 'curriculum' })}>
             <Eyebrow>— 12-WEEK CURRICULUM</Eyebrow>
             <h2 className="text-3xl md:text-5xl font-extrabold mb-8" style={heading}>Week-by-week breakdown</h2>
             <div className="space-y-10">
@@ -619,7 +638,7 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
               with none published the section drops out entirely rather than
               rendering an empty heading. */}
           {testimonials.length > 0 && (
-            <section id="reviews">
+            <section id="reviews" {...viewAttrs('cohort_section_viewed', { section: 'reviews' })}>
               <Eyebrow>— REVIEWS &amp; TESTIMONIALS</Eyebrow>
               <h2 className="text-3xl md:text-5xl font-extrabold mb-3" style={heading}>
                 What our <span className="italic font-normal" style={{ ...body, color: C.cyan }}>students</span> are saying
@@ -632,7 +651,7 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
           )}
 
           {/* WHO */}
-          <section id="who">
+          <section id="who" {...viewAttrs('cohort_section_viewed', { section: 'who' })}>
             <Eyebrow>— WHO THIS IS FOR</Eyebrow>
             <h2 className="text-3xl md:text-5xl font-extrabold mb-3" style={heading}>Built for builders who want to ship real AI</h2>
             <p className="text-lg mb-10" style={{ color: C.body }}>
@@ -651,7 +670,7 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
           </section>
 
           {/* COMPARISON */}
-          <section>
+          <section {...viewAttrs('cohort_section_viewed', { section: 'comparison' })}>
             <Eyebrow>— ALREADY SEEN THE COURSE?</Eyebrow>
             <h2 className="text-3xl md:text-5xl font-extrabold mb-3" style={heading}>
               The course teaches you AI PM.<br />
@@ -700,7 +719,7 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
           </section>
 
           {/* CAPSTONE MILESTONES */}
-          <section id="capstone">
+          <section id="capstone" {...viewAttrs('cohort_section_viewed', { section: 'capstone' })}>
             <Eyebrow>— CAPSTONE MILESTONES</Eyebrow>
             <h2 className="text-3xl md:text-5xl font-extrabold mb-3" style={heading}>Week-by-week deliverable map</h2>
             <p className="text-lg mb-8" style={{ color: C.body }}>
@@ -730,7 +749,7 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
           </section>
 
           {/* INCLUDED */}
-          <section id="includes">
+          <section id="includes" {...viewAttrs('cohort_section_viewed', { section: 'includes' })}>
             <Eyebrow>— EVERYTHING INCLUDED</Eyebrow>
             <h2 className="text-3xl md:text-5xl font-extrabold mb-3" style={heading}>Every single thing you get</h2>
             <p className="text-lg mb-10" style={{ color: C.body }}>Not a recorded course. Every item below is live, hands-on, and mentor-guided.</p>
@@ -745,7 +764,7 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
           </section>
 
           {/* OUTCOMES */}
-          <section id="outcomes">
+          <section id="outcomes" {...viewAttrs('cohort_section_viewed', { section: 'outcomes' })}>
             <Eyebrow>— CORE OUTCOMES</Eyebrow>
             <h2 className="text-3xl md:text-5xl font-extrabold mb-3" style={heading}>What you walk away with</h2>
             <p className="text-lg mb-10" style={{ color: C.body }}>Every output below is built, not watched. You&apos;ll have a portfolio to show on Demo Day.</p>
@@ -762,7 +781,7 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
           </section>
 
           {/* FAQ */}
-          <section id="faqs">
+          <section id="faqs" {...viewAttrs('cohort_section_viewed', { section: 'faqs' })}>
             <Eyebrow>— FREQUENTLY ASKED</Eyebrow>
             <h2 className="text-3xl md:text-5xl font-extrabold mb-8" style={heading}>Your questions, answered</h2>
             <div className="space-y-3">
@@ -785,12 +804,12 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
                 12-Week Live Bootcamp · Including Interview Prep · with Shailesh Sharma
               </div>
               <div className="mt-5 space-y-3">
-                <a href={applyUrl} {...linkTarget(applyUrl)}
+                <a href={applyUrl} {...linkTarget(applyUrl)} {...trackAttrs('cohort_apply_click', { placement: 'sidebar' })}
                   className="flex items-center justify-center gap-2 px-5 py-3 rounded-full font-bold text-sm transition hover:opacity-90"
                   style={{ ...heading, background: `linear-gradient(135deg, ${C.navy}, ${C.cyan})`, color: '#fff' }}>
                   <ArrowRight className="w-4 h-4" /> Apply Now
                 </a>
-                <a href={waUrl} target="_blank" rel="noopener noreferrer"
+                <a href={waUrl} target="_blank" rel="noopener noreferrer" {...trackAttrs('cohort_whatsapp_click', { placement: 'sidebar' })}
                   className="flex items-center justify-center gap-2 px-5 py-3 rounded-full font-bold text-sm transition hover:opacity-90"
                   style={{ ...heading, background: C.wa, color: '#fff' }}>
                   <MessageCircle className="w-4 h-4" /> Ask on WhatsApp
@@ -831,7 +850,7 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
       </div>
 
       {/* FINAL CTA */}
-      <section className={`${PAGE_WRAP} pb-20`}>
+      <section className={`${PAGE_WRAP} pb-20`} {...viewAttrs('cohort_section_viewed', { section: 'final_cta' })}>
         <div
           className="rounded-3xl p-10 md:p-14 lg:p-16 text-center text-white relative overflow-hidden"
           style={{ background: `linear-gradient(135deg, ${C.navy}, ${C.navy2})` }}
@@ -842,8 +861,8 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
             12 weeks. 45 live sessions. Working prototypes. Mock interviews. Live Demo Day. Rolling applications.
           </p>
           <div className="flex flex-wrap justify-center gap-3 relative">
-            <CTAPrimary href={applyUrl} light>Apply Now</CTAPrimary>
-            <CTAWhatsApp href={waUrl} />
+            <CTAPrimary href={applyUrl} placement="final_cta" light>Apply Now</CTAPrimary>
+            <CTAWhatsApp href={waUrl} placement="final_cta" />
           </div>
         </div>
       </section>
@@ -851,12 +870,12 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
       {/* MOBILE FIXED BOTTOM CTA */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 p-3 flex gap-2"
         style={{ background: '#fff', borderTop: `1px solid ${C.border}`, boxShadow: '0 -4px 20px rgba(0,0,0,0.06)' }}>
-        <a href={applyUrl} {...linkTarget(applyUrl)}
+        <a href={applyUrl} {...linkTarget(applyUrl)} {...trackAttrs('cohort_apply_click', { placement: 'mobile_bar' })}
           className="flex-1 flex items-center justify-center gap-2 py-3 rounded-full font-bold text-sm"
           style={{ ...heading, background: C.navy, color: '#fff' }}>
           <ArrowRight className="w-4 h-4" /> Apply Now
         </a>
-        <a href={waUrl} target="_blank" rel="noopener noreferrer"
+        <a href={waUrl} target="_blank" rel="noopener noreferrer" {...trackAttrs('cohort_whatsapp_click', { placement: 'mobile_bar' })}
           className="flex-1 flex items-center justify-center gap-2 py-3 rounded-full font-bold text-sm"
           style={{ ...heading, background: C.wa, color: '#fff' }}>
           <MessageCircle className="w-4 h-4" /> WhatsApp

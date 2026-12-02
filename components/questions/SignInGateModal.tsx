@@ -19,13 +19,21 @@ import { Lock } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useQuestionAccess } from '@/contexts/QuestionAccessContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { track } from '@/lib/analytics';
 
 export default function SignInGateModal() {
   const { gateOpen, setGateOpen } = useQuestionAccess();
   const { signInWithGoogle } = useAuth();
 
+  // Every way of closing without signing in (Maybe later, Esc, the X, a click
+  // outside) counts as a dismissal.
+  const close = (open: boolean) => {
+    if (!open && gateOpen) track('signin_gate_dismissed');
+    setGateOpen(open);
+  };
+
   return (
-    <Dialog open={gateOpen} onOpenChange={setGateOpen}>
+    <Dialog open={gateOpen} onOpenChange={close}>
       <DialogContent className="max-w-md text-center">
         <DialogHeader className="items-center">
           <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
@@ -38,7 +46,7 @@ export default function SignInGateModal() {
         </DialogHeader>
 
         <button
-          onClick={() => signInWithGoogle()}
+          onClick={() => signInWithGoogle('gate')}
           className="mx-auto mt-4 flex items-center gap-3 rounded-lg border bg-background px-6 py-2.5 font-medium shadow-sm transition-colors hover:bg-muted"
         >
           <Image
@@ -52,7 +60,7 @@ export default function SignInGateModal() {
         </button>
 
         <button
-          onClick={() => setGateOpen(false)}
+          onClick={() => close(false)}
           className="mt-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           Maybe later

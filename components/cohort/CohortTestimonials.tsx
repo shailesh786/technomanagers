@@ -42,6 +42,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
+import { track } from '@/lib/analytics';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { Play, CheckCircle2, ChevronDown, Expand } from 'lucide-react';
@@ -149,6 +150,7 @@ function VideoCard({ item, onOpen }: { item: CohortTestimonial; onOpen: () => vo
         // Let modified clicks (new tab, download) behave normally.
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         e.preventDefault();
+        track('cohort_testimonial_opened', { kind: 'video' });
         onOpen();
       }}
       className="group relative block h-[352px] overflow-hidden rounded-xl border shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -256,7 +258,10 @@ function ImageCard({ item, onOpen }: { item: CohortTestimonial; onOpen: () => vo
   return (
     <button
       type="button"
-      onClick={onOpen}
+      onClick={() => {
+        track('cohort_testimonial_opened', { kind: 'image' });
+        onOpen();
+      }}
       className="group relative block w-full overflow-hidden rounded-xl border bg-white p-0 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       style={{ borderColor: 'hsl(var(--border))' }}
       aria-label={`Open review screenshot${who ? ` from ${who}` : ''} full size`}
@@ -385,7 +390,10 @@ export default function CohortTestimonials({ items }: { items: CohortTestimonial
         {remaining > 0 && (
           <button
             type="button"
-            onClick={() => setShown((s) => s + BATCH_SIZE)}
+            onClick={() => {
+              track('cohort_testimonials_load_more');
+              setShown((s) => s + BATCH_SIZE);
+            }}
             className="inline-flex items-center gap-2 rounded-lg px-6 py-3 font-heading text-sm font-semibold text-white transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             style={{ background: 'hsl(var(--primary))' }}
           >

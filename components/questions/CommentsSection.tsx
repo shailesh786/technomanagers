@@ -20,7 +20,7 @@ interface CommentsSectionProps {
 
 export default function CommentsSection({ questionId }: CommentsSectionProps) {
   const { user, profile } = useAuth();
-  const { setGateOpen } = useQuestionAccess();
+  const { openGate } = useQuestionAccess();
   const [commentText, setCommentText] = useState('');
   const [sort, setSort] = useState<'newest' | 'top'>('newest');
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -44,7 +44,7 @@ export default function CommentsSection({ questionId }: CommentsSectionProps) {
   const { data: likedSet = new Set<string>() } = useUserLikedComments(visibleIds, user?.id);
 
   const handlePost = () => {
-    if (!user) { setGateOpen(true); return; }
+    if (!user) { openGate('comment'); return; }
     if (!commentText.trim()) return;
     addComment.mutate(
       { questionId, userId: user.id, content: commentText.trim() },
@@ -112,7 +112,7 @@ export default function CommentsSection({ questionId }: CommentsSectionProps) {
             />
             <div className="absolute inset-0 flex items-center justify-center">
               <button
-                onClick={() => setGateOpen(true)}
+                onClick={() => openGate('comment')}
                 className="text-sm font-medium text-primary hover:underline"
               >
                 Sign in to share your answer

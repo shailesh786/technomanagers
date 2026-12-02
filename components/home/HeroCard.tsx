@@ -12,6 +12,7 @@ import {
 import { cn } from '@/lib/utils';
 import { heroTagTextColor } from '@/lib/hero';
 import type { HeroItem } from '@/types';
+import { trackAttrs } from '@/lib/analytics';
 
 /** Lucide glyphs available for the gradient image-fallback (see HERO_ICONS). */
 export const HERO_GLYPHS: Record<string, LucideIcon> = {
@@ -53,6 +54,7 @@ export default function HeroCard({
   const navy = item.surface === 'navy';
   const Glyph = heroGlyph(item.icon);
   const isExternal = /^https?:\/\//i.test(item.cta_href);
+  const tracking = trackAttrs('hero_card_click', { title: item.title, href: item.cta_href, slot: item.priority });
 
   const card = (
     <>
@@ -154,13 +156,13 @@ export default function HeroCard({
 
   if (isExternal) {
     return (
-      <a href={item.cta_href} target="_blank" rel="noopener noreferrer" className={rootClass}>
+      <a href={item.cta_href} target="_blank" rel="noopener noreferrer" className={rootClass} {...tracking}>
         {card}
       </a>
     );
   }
   return (
-    <Link href={item.cta_href || '/'} className={rootClass}>
+    <Link href={item.cta_href || '/'} className={rootClass} {...tracking}>
       {card}
     </Link>
   );

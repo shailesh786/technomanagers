@@ -110,7 +110,8 @@ export default function Navbar({ hubs, courses }: { hubs: NavHubs; courses: Cour
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button className="relative h-9 w-9 rounded-full overflow-hidden border-2 border-secondary focus:outline-none focus:ring-2 focus:ring-ring">
-                    <Avatar className="h-full w-full">
+                    {/* ph-no-capture: keeps the visitor's photo, name and email out of session replays */}
+                    <Avatar className="h-full w-full ph-no-capture">
                       <AvatarImage src={profile?.avatar_url || ''} alt={profile?.full_name || ''} referrerPolicy="no-referrer" />
                       <AvatarFallback className="bg-secondary text-secondary-foreground text-sm font-semibold">
                         {profile?.full_name?.charAt(0) || 'U'}
@@ -120,7 +121,7 @@ export default function Navbar({ hubs, courses }: { hubs: NavHubs; courses: Cour
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
+                    <div className="flex flex-col space-y-1 ph-no-capture">
                       <p className="text-sm font-medium">{profile?.full_name || 'User'}</p>
                       <p className="text-xs text-muted-foreground">{profile?.email}</p>
                     </div>
@@ -142,7 +143,7 @@ export default function Navbar({ hubs, courses }: { hubs: NavHubs; courses: Cour
             </>
           ) : (
             <Button
-              onClick={signInWithGoogle}
+              onClick={() => signInWithGoogle('navbar')}
               variant="outline"
               className="gap-2 border-border bg-background hover:bg-muted text-foreground font-medium"
             >
@@ -209,7 +210,7 @@ export default function Navbar({ hubs, courses }: { hubs: NavHubs; courses: Cour
               <LogOut className="h-4 w-4" /> Sign Out
             </Button>
           ) : !isLoading ? (
-            <Button className="w-full gap-2" variant="outline" onClick={signInWithGoogle}>
+            <Button className="w-full gap-2" variant="outline" onClick={() => signInWithGoogle('navbar_mobile')}>
               <Image src={GOOGLE_ICON} alt="Google" width={16} height={16} className="h-4 w-4" />
               Sign in
             </Button>

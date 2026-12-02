@@ -9,6 +9,7 @@ import {
   nextCommentsPageParam,
   type CommentSort,
 } from '@/lib/comments-query';
+import { track } from '@/lib/analytics';
 
 export type { Comment } from '@/lib/comments-query';
 
@@ -70,6 +71,7 @@ export function useAddComment() {
       if (error) throw error;
     },
     onSuccess: (_, vars) => {
+      track('comment_posted', { question_id: vars.questionId, is_reply: !!vars.parentId });
       qc.invalidateQueries({ queryKey: ['comments', vars.questionId] });
       qc.invalidateQueries({ queryKey: ['comment_count', vars.questionId] });
       if (vars.parentId) qc.invalidateQueries({ queryKey: ['comment_replies', vars.questionId] });

@@ -15,6 +15,7 @@ import { Check, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCountdown } from '@/hooks/useCountdown';
 import type { CourseOffer } from '@/lib/course-pages';
+import { track } from '@/lib/analytics';
 
 const UNITS = ['days', 'hrs', 'min', 'sec'] as const;
 
@@ -31,6 +32,7 @@ export default function CourseOfferBox({ offer }: { offer: CourseOffer }) {
   if (ended) return null;
 
   const copy = async () => {
+    track('course_coupon_copied', { code: offer.code });
     try {
       await navigator.clipboard.writeText(offer.code);
       setCopied(true);

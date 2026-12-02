@@ -21,6 +21,7 @@ import { usePathname } from 'next/navigation';
 import { NEXT_COHORT_START_SHORT } from '@/lib/cohort-schedule';
 import { useState } from 'react';
 import { ArrowRight, X } from 'lucide-react';
+import { track, trackAttrs } from '@/lib/analytics';
 
 export const COHORT_BAR_KEY = 'tm-cohort4-bar-dismissed';
 
@@ -36,6 +37,7 @@ export default function CohortAnnouncementBar() {
 
   const dismiss = () => {
     setDismissed(true);
+    track('cohort_bar_dismissed');
     try {
       localStorage.setItem(COHORT_BAR_KEY, '1');
     } catch {
@@ -46,7 +48,7 @@ export default function CohortAnnouncementBar() {
   return (
     <div className="cohort-bar bg-gradient-brand text-primary-foreground">
       <div className="container relative flex items-center justify-center py-2 pl-4 pr-10 text-sm">
-        <Link href="/cohort" className="group inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center">
+        <Link href="/cohort" {...trackAttrs('cohort_bar_click')} className="group inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center">
           <span className="h-2 w-2 flex-none animate-pulse rounded-full bg-white" aria-hidden />
           <span className="font-semibold">Registration for Cohort 4 is now open</span>
           <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-primary">Starts {NEXT_COHORT_START_SHORT}</span>

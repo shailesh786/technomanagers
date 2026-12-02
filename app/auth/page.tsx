@@ -28,7 +28,7 @@ export default function AuthPage() {
           <p className="text-sm text-muted-foreground">Sign in to save questions, track progress, and more.</p>
         </div>
         <Button
-          onClick={signInWithGoogle}
+          onClick={() => signInWithGoogle('auth_page')}
           variant="outline"
           className="w-full gap-3 h-11"
           disabled={loading}

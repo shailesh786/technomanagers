@@ -1,5 +1,20 @@
+// Product analytics (PostHog) is proxied through our own domain so ad blockers
+// don't drop it: the browser talks to /ingest/*, Vercel forwards it. The
+// region must match the PostHog project (NEXT_PUBLIC_POSTHOG_REGION=eu for EU).
+const POSTHOG_REGION = process.env.NEXT_PUBLIC_POSTHOG_REGION === 'eu' ? 'eu' : 'us';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async rewrites() {
+    return [
+      { source: '/ingest/static/:path*', destination: `https://${POSTHOG_REGION}-assets.i.posthog.com/static/:path*` },
+      { source: '/ingest/array/:path*', destination: `https://${POSTHOG_REGION}-assets.i.posthog.com/array/:path*` },
+      { source: '/ingest/:path*', destination: `https://${POSTHOG_REGION}.i.posthog.com/:path*` },
+    ];
+  },
+  // PostHog's API uses trailing slashes (/e/, /flags/); don't redirect them away.
+  skipTrailingSlashRedirect: true,
+
   images: {
     // Match Tailwind's default breakpoints so Next.js serves the right srcset size
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],

@@ -44,7 +44,7 @@ export default function CommentItem({
   likedSet,
 }: CommentItemProps) {
   const { user, profile } = useAuth();
-  const { setGateOpen } = useQuestionAccess();
+  const { openGate } = useQuestionAccess();
   const queryClient = useQueryClient();
   const [showReplyInput, setShowReplyInput] = useState(false);
   const [replyText, setReplyText] = useState('');
@@ -66,12 +66,12 @@ export default function CommentItem({
   const likeCount = likeCounts[comment.id] || 0;
 
   const handleLike = () => {
-    if (!user) { setGateOpen(true); return; }
+    if (!user) { openGate('comment_like'); return; }
     toggleLike.mutate({ commentId: comment.id, userId: user.id, liked });
   };
 
   const handleReply = () => {
-    if (!user) { setGateOpen(true); return; }
+    if (!user) { openGate('comment_reply'); return; }
     setShowReplyInput(!showReplyInput);
   };
 

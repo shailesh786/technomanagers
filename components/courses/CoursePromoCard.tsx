@@ -13,10 +13,12 @@
 import Link from 'next/link';
 import { ArrowRight, ExternalLink, GraduationCap } from 'lucide-react';
 import type { CoursePromo } from '@/lib/course-pages';
+import { trackAttrs } from '@/lib/analytics';
 
 export default function CoursePromoCard({ promo, eyebrow }: { promo: CoursePromo; eyebrow: string }) {
   const className =
     'group flex items-center gap-4 rounded-xl border bg-muted/60 p-4 transition-colors hover:border-secondary/40 hover:bg-muted';
+  const tracking = trackAttrs('course_promo_click', { course: promo.title, external: !!promo.external });
   const body = (
     <>
       <span className="flex h-11 w-11 flex-none items-center justify-center rounded-lg bg-gradient-brand text-primary-foreground" aria-hidden>
@@ -45,11 +47,11 @@ export default function CoursePromoCard({ promo, eyebrow }: { promo: CoursePromo
 
   // Topmate-only courses open in a new tab, like the course cards on /courses.
   return promo.external ? (
-    <a href={promo.href} target="_blank" rel="noopener noreferrer" className={className}>
+    <a href={promo.href} target="_blank" rel="noopener noreferrer" className={className} {...tracking}>
       {body}
     </a>
   ) : (
-    <Link href={promo.href} className={className}>
+    <Link href={promo.href} className={className} {...tracking}>
       {body}
     </Link>
   );

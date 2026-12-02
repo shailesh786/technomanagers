@@ -10,6 +10,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useCountdown } from '@/hooks/useCountdown';
 import type { CourseOffer } from '@/lib/course-pages';
+import { trackAttrs } from '@/lib/analytics';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -23,6 +24,7 @@ export default function CourseOfferBar({ offer, checkoutUrl }: { offer: CourseOf
       href={checkoutUrl}
       target="_blank"
       rel="noopener noreferrer"
+      {...trackAttrs('course_checkout_click', { placement: 'offer_bar' })}
       className="group block bg-gradient-brand text-primary-foreground"
     >
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-center gap-x-4 gap-y-2 px-5 py-2.5 text-center text-sm min-[1072px]:px-8">

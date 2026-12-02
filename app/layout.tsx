@@ -22,6 +22,7 @@ import FooterWrapper from '@/components/layout/FooterWrapper';
 import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import SignInGateModal from '@/components/questions/SignInGateModal';
+import AnalyticsEvents from '@/components/analytics/AnalyticsEvents';
 // ⚠️ Use the /react variants, NOT /next. The /next variants call
 // useSearchParams() internally, which throws BAILOUT_TO_CLIENT_SIDE_RENDERING
 // during static generation. That abort RACES the streaming render of the page:
@@ -199,6 +200,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Toaster />
                 <Sonner />
                 <SignInGateModal />
+                {/* Product events (PostHog) — inside AuthProvider so it can tell admins apart */}
+                <AnalyticsEvents />
               </TooltipProvider>
             </QuestionAccessProvider>
           </AuthProvider>

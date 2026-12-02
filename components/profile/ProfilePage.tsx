@@ -61,8 +61,8 @@ export default function ProfilePage() {
 
   return (
     <div className="container py-8 max-w-3xl">
-      {/* Header */}
-      <div className="flex items-center gap-4 mb-8">
+      {/* Header — ph-no-capture keeps the name, email and photo out of session replays */}
+      <div className="flex items-center gap-4 mb-8 ph-no-capture">
         <Avatar className="h-20 w-20">
           <AvatarImage src={profile?.avatar_url || ''} referrerPolicy="no-referrer" />
           <AvatarFallback className="text-2xl font-bold">{profile?.full_name?.charAt(0) || 'U'}</AvatarFallback>

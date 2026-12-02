@@ -20,6 +20,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import QuestionCard from '@/components/questions/QuestionCard';
 import { RoleFilter, CompanyFilter, CategoryFilter, GeneralFilter, SortFilter } from '@/components/questions/QuestionFilters';
 import { toast } from 'sonner';
+import { track } from '@/lib/analytics';
 
 const PAGE_SIZE = 20;
 
@@ -56,6 +57,7 @@ export default function QuestionsClient() {
   // Local state for search input — avoids a URL round-trip on every keystroke
   const [searchInput, setSearchInput] = useState(search);
   const searchDebounce = useRef<ReturnType<typeof setTimeout>>();
+  const searchTrackDebounce = useRef<ReturnType<typeof setTimeout>>();
 
   // Sync local input when the URL param changes externally (e.g. "Clear Filters")
   useEffect(() => { setSearchInput(search); }, [search]);
@@ -71,6 +73,13 @@ export default function QuestionsClient() {
       if (v) params.set(key, v);
       else params.delete(key);
       router.replace(`/questions?${params.toString()}`, { scroll: false });
+      if (key === 'q') {
+        // The URL updates as the visitor types; record the search once they pause.
+        clearTimeout(searchTrackDebounce.current);
+        if (v.trim()) searchTrackDebounce.current = setTimeout(() => track('question_search', { query: v.trim() }), 1500);
+      } else if (v) {
+        track('question_filter_applied', { filter: key, value: v });
+      }
     },
     [router],
   );
@@ -85,6 +94,7 @@ export default function QuestionsClient() {
       if (v && v !== 'Newest') params.set('sort', v);
       else params.delete('sort');
       router.replace(`/questions?${params.toString()}`, { scroll: false });
+      if (v) track('question_filter_applied', { filter: 'sort', value: v });
     },
     [router],
   );
@@ -139,19 +149,30 @@ export default function QuestionsClient() {
     // Retry the failed page in place instead of skipping past it to a new one.
     const last = pages[pages.length - 1];
     if (last.isError) { void last.refetch(); return; }
+    track('questions_load_more', { page: effectivePageCount + 1 });
     setPageCount((n) => n + 1);
   };
 
   const handleUpvote = (id: string) => {
-    if (!user) { toast.info('Sign in to upvote'); return; }
+    if (!user) {
+      track('signin_gate_shown', { reason: 'like', surface: 'toast' });
+      toast.info('Sign in to upvote');
+      return;
+    }
+    if (!likedIds.has(id)) track('question_liked', { question_id: id, surface: 'list' });
     toggleLike.mutate({ questionId: id, userId: user.id });
   };
 
   const handleToggleSave = (id: string) => {
-    if (!user) { toast.info('Sign in to save questions'); return; }
+    if (!user) {
+      track('signin_gate_shown', { reason: 'save', surface: 'toast' });
+      toast.info('Sign in to save questions');
+      return;
+    }
     if (savedIds.includes(id)) {
       unsave.mutate({ userId: user.id, questionId: id });
     } else {
+      track('question_saved', { question_id: id, surface: 'list' });
       save.mutate({ userId: user.id, questionId: id });
     }
   };

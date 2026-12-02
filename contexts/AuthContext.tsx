@@ -20,13 +20,15 @@ import {
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import type { Profile } from '@/types';
 import type { User } from '@supabase/supabase-js';
+import { markSignInStarted, type SignInSource } from '@/lib/analytics';
 
 interface AuthContextType {
   user: User | null;
   profile: Profile | null;
   isAdmin: boolean;
   isLoading: boolean;
-  signInWithGoogle: () => Promise<void>;
+  /** `source` says which button started it — recorded for the sign-in funnel. */
+  signInWithGoogle: (source: SignInSource) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -75,7 +77,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Without an explicit next, return to the CURRENT page — a reader signing
   // in from the free-view gate lands back on the question they were reading.
   // On /auth itself there is no page to return to, so fall back to /questions.
-  const signInWithGoogle = useCallback(async () => {
+  const signInWithGoogle = useCallback(async (source: SignInSource) => {
+    markSignInStarted(source);
     const searchParams = new URLSearchParams(window.location.search);
     const next =
       searchParams.get('next') ||

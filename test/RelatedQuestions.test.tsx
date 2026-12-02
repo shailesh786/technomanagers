@@ -5,7 +5,7 @@ import type { RelatedCluster } from '@/lib/related-questions';
 import type { Question } from '@/types';
 
 const { access, router, state, toast } = vi.hoisted(() => ({
-  access: { recordView: vi.fn(() => true), isExhausted: false, isViewed: vi.fn(() => false), setGateOpen: vi.fn() },
+  access: { recordView: vi.fn(() => true), isExhausted: false, isViewed: vi.fn(() => false), setGateOpen: vi.fn(), openGate: vi.fn() },
   router: { push: vi.fn(), replace: vi.fn() },
   state: { user: null as null | { id: string } },
   toast: { info: vi.fn(), success: vi.fn() },

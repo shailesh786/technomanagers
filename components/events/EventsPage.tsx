@@ -17,6 +17,7 @@ import { useEvents } from '@/hooks/useEvents';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { trackAttrs } from '@/lib/analytics';
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
   webinar: 'Webinar',
@@ -135,7 +136,7 @@ export default function EventsPage() {
                 <div className="mt-auto pt-2">
                   {e.external_url ? (
                     <Button asChild className="w-full gap-2">
-                      <a href={e.external_url} target="_blank" rel="noopener noreferrer">
+                      <a href={e.external_url} target="_blank" rel="noopener noreferrer" {...trackAttrs('event_click', { event: e.title, status: e.status })}>
                         {e.status === 'live' ? 'Join Now' : 'Register'}
                         <ExternalLink className="h-4 w-4" />
                       </a>

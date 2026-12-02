@@ -239,7 +239,7 @@ Admin mutations call `/api/revalidate/hero` or `/api/revalidate/questions` after
 | Forms | react-hook-form + zod |
 | Fonts | Plus Jakarta Sans + DM Sans via `next/font/google` |
 | Images | `next/image` |
-| Analytics | @vercel/analytics + @vercel/speed-insights |
+| Analytics | @vercel/analytics + @vercel/speed-insights (page views, vitals) · PostHog (product events, funnels, replay — lazy-loaded) |
 | Testing | Vitest + Testing Library |
 | Deployment | Vercel |
 
@@ -255,6 +255,8 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
 Both variables are prefixed `NEXT_PUBLIC_` so they are available in both Server and Client Components.
+
+Optional: `NEXT_PUBLIC_POSTHOG_KEY` sends product events to PostHog from localhost or a preview deployment. Production needs nothing — it records with the key built into `components/analytics/AnalyticsEvents.tsx`.
 
 Server-only (Vercel → Environment Variables) for the cohort application form — see `docs/integrations/cohort-applications-setup.md`:
 
@@ -282,6 +284,8 @@ NEXT_PUBLIC_LEADS_SHEET_URL=    # "Google Sheet" button in Admin → Leads
 - ❌ Do not edit files in `components/ui/` manually — they are shadcn/ui generated components; use the CLI to add new ones
 - ❌ Do not change UI/visual design without explicit instruction — pixel-perfect match is required
 - ❌ Do not run `git add -A` or `git add .` — always add specific files to avoid committing `.env.local` or build artifacts
+- ❌ Do not use `useSearchParams()` in `components/analytics/AnalyticsEvents.tsx` or anything else mounted in the root layout — it bails every page out of static rendering
+- ❌ Do not send names, emails, phone numbers or free-text answers as analytics event properties
 - ❌ Do not commit unless explicitly asked
 
 ---
@@ -341,6 +345,9 @@ NEXT_PUBLIC_LEADS_SHEET_URL=    # "Google Sheet" button in Admin → Leads
 | `hooks/useQuestionFacets.ts` | Fetches all questions client-side to compute per-filter option counts |
 | `hooks/useHeroItems.ts` | Hero item CRUD, optimistic visibility toggle, slot promote/demote |
 | `hooks/useCohortSettings.ts` | Cohort CTA config read + upsert hooks |
+| `lib/analytics.ts` | Product events: the `AnalyticsEvent` name list, `track()`, and `trackAttrs()` / `viewAttrs()` data attributes for Server Components. Imports no SDK; queues until PostHog loads. Never put personal data in props |
+| `components/analytics/AnalyticsEvents.tsx` | Lazy-loads PostHog on idle, on technomanagers.in only (the public project key is in the file; `NEXT_PUBLIC_POSTHOG_KEY` forces it on other hosts), one delegated click listener for `data-track`, one IntersectionObserver for `data-track-view`, identifies by Supabase user id, opts admins out. Requests go through the `/ingest/*` rewrite in `next.config.mjs` |
+| `docs/analytics/measurement-plan.md` | Hypotheses → events → decisions, the event dictionary, PostHog setup and privacy rules. Add a row when adding an event |
 | `types/index.ts` | Shared TypeScript interfaces (Profile, Question, Course, HeroItem, CohortSettings, etc.) |
 | `supabase/migrations/` | All SQL migrations — never touch existing files |
 
