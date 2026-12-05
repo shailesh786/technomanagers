@@ -11,15 +11,26 @@
 import QuestionCard from '@/components/questions/QuestionCard';
 import { useQuestionCardActions } from '@/hooks/useQuestionCardActions';
 import type { Question } from '@/types';
+import { trackAttrs } from '@/lib/analytics';
 
-export default function HubQuestionList({ questions, className = 'space-y-3' }: { questions: Question[]; className?: string }) {
+export default function HubQuestionList({
+  questions,
+  className = 'space-y-3',
+  surface = 'hub',
+}: {
+  questions: Question[];
+  className?: string;
+  /** Recorded with card clicks: 'hub' (company/category/role pages) or 'course'. */
+  surface?: 'hub' | 'course';
+}) {
   const { isAuthenticated, savedIds, likedIds, handleUpvote, handleToggleSave } = useQuestionCardActions();
 
   return (
     <div className={className}>
-      {questions.map((q) => (
+      {questions.map((q, i) => (
         <QuestionCard
           key={q.id}
+          linkAttrs={trackAttrs('question_card_click', { question_id: q.id, surface, position: i + 1 })}
           question={q}
           isSaved={savedIds.includes(q.id)}
           isLiked={likedIds.has(q.id)}

@@ -5,12 +5,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useQuestions, useSavedQuestions, useSaveQuestion, useUnsaveQuestion } from '@/hooks/useQuestions';
-import { useUserLikedQuestionIds, useToggleLike } from '@/hooks/useLikes';
+import { useQuestions } from '@/hooks/useQuestions';
+import { useQuestionCardActions } from '@/hooks/useQuestionCardActions';
 import QuestionCard from '@/components/questions/QuestionCard';
-import { useAuth } from '@/contexts/AuthContext';
-import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { track, trackAttrs, viewAttrs } from '@/lib/analytics';
 
 const PILLS = [
   'All',
@@ -34,35 +33,17 @@ export default function FeaturedQuestionsSection() {
     ...(selectedPill !== 'All' ? { roleOrCategory: selectedPill } : {}),
   });
 
-  const { user } = useAuth();
-  const { data: savedIds = [] } = useSavedQuestions(user?.id);
-  const { data: likedIds = new Set<string>() } = useUserLikedQuestionIds(user?.id);
-  const toggleLike = useToggleLike();
-  const save = useSaveQuestion();
-  const unsave = useUnsaveQuestion();
+  // Same like/save wiring (and sign-in toasts) as every other question card.
+  const { isAuthenticated, savedIds, likedIds, handleUpvote, handleToggleSave } = useQuestionCardActions();
 
   const featuredQuestions = questions?.slice(0, 4) || [];
 
-  const handleUpvote = (id: string) => {
-    if (!user) { toast.info('Sign in to upvote'); return; }
-    toggleLike.mutate({ questionId: id, userId: user.id });
-  };
-
-  const handleToggleSave = (id: string) => {
-    if (!user) { toast.info('Sign in to save questions'); return; }
-    if (savedIds.includes(id)) {
-      unsave.mutate({ userId: user.id, questionId: id });
-    } else {
-      save.mutate({ userId: user.id, questionId: id });
-    }
-  };
-
   return (
-    <section className="container py-16 space-y-6">
+    <section className="container py-16 space-y-6" {...viewAttrs('home_section_viewed', { section: 'featured_questions' })}>
       {/* Header */}
       <div className="flex items-center justify-between">
         <h2 className="font-heading font-bold text-2xl">Featured Questions</h2>
-        <Link href="/questions" className="text-sm text-secondary hover:underline flex items-center gap-1">
+        <Link href="/questions" className="text-sm text-secondary hover:underline flex items-center gap-1" {...trackAttrs('home_view_all_click')}>
           View all <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
@@ -73,7 +54,10 @@ export default function FeaturedQuestionsSection() {
           <button
             key={pill}
             type="button"
-            onClick={() => setSelectedPill(pill)}
+            onClick={() => {
+              if (pill !== selectedPill) track('home_pill_selected', { pill });
+              setSelectedPill(pill);
+            }}
             className={cn(
               'px-4 py-1.5 rounded-full text-sm font-medium transition-colors border',
               selectedPill === pill
@@ -97,13 +81,14 @@ export default function FeaturedQuestionsSection() {
             </div>
           ))
         ) : featuredQuestions.length > 0 ? (
-          featuredQuestions.map((q) => (
+          featuredQuestions.map((q, i) => (
             <QuestionCard
               key={q.id}
+              linkAttrs={trackAttrs('question_card_click', { question_id: q.id, surface: 'home', position: i + 1, pill: selectedPill })}
               question={q}
               isSaved={savedIds.includes(q.id)}
               isLiked={likedIds.has(q.id)}
-              isAuthenticated={!!user}
+              isAuthenticated={isAuthenticated}
               onUpvote={() => handleUpvote(q.id)}
               onToggleSave={() => handleToggleSave(q.id)}
             />

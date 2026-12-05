@@ -336,7 +336,7 @@ export default function CourseDetail({ page, course, related, questions, offer }
                     View all <ArrowRight className="h-4 w-4" aria-hidden />
                   </Link>
                 </div>
-                <HubQuestionList questions={questions} className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4" />
+                <HubQuestionList questions={questions} surface="course" className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4" />
               </section>
             )}
 
