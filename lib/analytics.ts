@@ -55,7 +55,16 @@ export type AnalyticsEvent =
   | 'course_coupon_copied' // { code }
   | 'coaching_service_click' // { service }
   | 'event_click' // { event, status }
-  | 'hero_card_click'; // { title, href, slot }
+  | 'hero_card_click' // { title, href, slot }
+  // ── Homepage ───────────────────────────────────────────────────────────
+  | 'home_cta_click' // { cta: 'cohort' | 'courses' | 'questions' }
+  | 'home_section_viewed' // { section }
+  | 'home_carousel_moved' // { to_card } — mobile hero board, first time each card is reached
+  | 'home_pill_selected' // { pill }
+  | 'home_view_all_click'
+  | 'home_hub_click' // { kind: 'company' | 'category', name }
+  | 'home_coaching_click'
+  | 'question_card_click'; // { question_id, surface, position }
 
 export type AnalyticsProps = Record<string, string | number | boolean | null | undefined>;
 

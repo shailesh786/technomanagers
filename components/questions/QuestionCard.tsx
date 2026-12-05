@@ -32,6 +32,8 @@ interface QuestionCardProps {
   onUpvote: () => void;
   onToggleSave: () => void;
   isAuthenticated: boolean;
+  /** Data attributes for the card link (trackAttrs from lib/analytics). */
+  linkAttrs?: Record<string, string>;
 }
 
 const difficultyColors: Record<string, string> = {
@@ -47,6 +49,7 @@ export default function QuestionCard({
   onUpvote,
   onToggleSave,
   isAuthenticated,
+  linkAttrs,
 }: QuestionCardProps) {
   const router = useRouter();
   const { recordView, isExhausted, isViewed } = useQuestionAccess();
@@ -69,7 +72,7 @@ export default function QuestionCard({
   return (
     <div className="group relative rounded-xl border bg-background p-5 shadow-sm hover:shadow-md transition-all duration-200">
       {/* Clickable body — everything above the footer navigates to the question */}
-      <a href={`/questions/${question.id}`} onClick={handleClick} className="block cursor-pointer">
+      <a href={`/questions/${question.id}`} onClick={handleClick} className="block cursor-pointer" {...linkAttrs}>
         {/* Company badges */}
         <div className="flex flex-wrap gap-1.5 mb-3">
           {question.company?.map((c) => (

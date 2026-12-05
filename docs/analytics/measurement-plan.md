@@ -98,6 +98,27 @@ replays for the "why".
 | H23 | Courses with their own page beat cards that go straight to Topmate | `course_card_click` by `external` and what follows | Build pages for the remaining courses | Don't bother |
 | H24 | Coaching and events pages get almost no action | `coaching_service_click` and `event_click` ÷ page views | Take them out of the main nav; fold into one page | Keep and promote the service that gets clicks |
 
+### F. Homepage
+
+The homepage's job is routing: send each visitor to the one offer that fits
+(cohort, courses, questions, coaching) within a few seconds. Baseline from the
+first 2.5 days (Dec 2–5 2026, 26 homepage visitors): desktop visitors scrolled a
+median ~25% of the page and stayed ~8 s; the top clicks were "Join Next Cohort"
+(4 people) and the hero cards (5 people); the sections below the board got
+almost nothing.
+
+| # | Hypothesis | How to read it | If true | If false |
+|---|-----------|----------------|---------|----------|
+| H25 | Most homepage visitors already know us (direct, YouTube, brand search) and use it as a menu, not a pitch | Homepage entrants by `$initial_referring_domain` and returning vs new; time to first click | Make it a fast router: offers first, no explainer sections | First-timers need the pitch: keep "How it works", add proof |
+| H26 | The hero CTAs do most of the routing, and "Join Next Cohort" wins | First click on `/` split across `home_cta_click` (by `cta`), `hero_card_click`, `question_card_click` (surface `home`), nav links | Keep cohort as the primary button; hero cards are secondary | If cards or questions win, promote them above the CTAs |
+| H27 | Almost nobody gets below the "Start here" board | `home_section_viewed` by `section` ÷ homepage visitors; `$pageleave` scroll depth | Move anything that matters above the fold; cut or shorten what sits below | Lower sections earn their place; measure each one's click rate |
+| H28 | Hero board slot decides clicks more than content | `hero_card_click` by `slot` vs `title`, before and after swapping card order in admin | Put the offer you most want to sell in slot 1 | Content matters: keep the strongest card wherever it is |
+| H29 | Mobile visitors rarely swipe past the first hero card | `home_carousel_moved` (`to_card` 2, 3) ÷ mobile homepage visitors | Cards 2–3 are invisible on mobile: stack them or pick one | The carousel works; keep it |
+| H30 | Featured questions turn visitors into readers | `question_card_click` (surface `home`), `home_pill_selected`, `home_view_all_click` ÷ `featured_questions` views | Keep it, maybe move it up | Replace with something that sells (cohort proof, course card) |
+| H31 | "How It Works" and the bottom coaching banner are dead weight | `how_it_works` / `coaching_cta` section views and `home_coaching_click` | Remove them: shorter page, same results | Keep; coaching banner pays for itself |
+| H32 | Visitors who reach the cohort from the homepage apply as often as those who land on `/cohort` directly | Application rate for people with `home_cta_click` (`cohort`) or a cohort hero card vs. `/cohort` entrants | The homepage pitch works; send ads/links to `/` freely | Send all cohort traffic straight to `/cohort` |
+| H33 | Signed-in visitors ("<Name>, start here.") use the homepage differently from anonymous ones | Any of the above split by `$identify`d persons | Personalise more (resume where you left off) | Personalisation is cosmetic; don't extend it |
+
 **Not measurable on-site:** payments on Topmate, WhatsApp conversations, and
 which applicants enrol. Keep comparing weekly against Topmate's dashboard and the
 Leads tab in admin.
@@ -111,6 +132,7 @@ Leads tab in admin.
 3. **Question engagement** — `question_viewed`, reveal rate, course-card click rate, by category.
 4. **Traffic quality** — sessions by source with pages per session and the share reaching `/cohort` or a course page.
 5. **Course funnel** — course page view → `course_checkout_click`, by `placement`.
+6. **Homepage router** — share of `/` pageviews followed by each first click (`home_cta_click` by `cta`, `hero_card_click` by `slot`, `question_card_click` surface `home`, nav), plus `home_section_viewed` by `section`, split by device.
 
 Then watch 20 session replays of `/cohort` visitors and 20 of Google-landed
 question readers before changing anything.
@@ -171,6 +193,19 @@ UTM parameters, device, country.
 | `coaching_service_click` | A coaching card (goes to Topmate) | `service` |
 | `event_click` | Register / Join on an event | `event`, `status` |
 | `hero_card_click` | A homepage hero card | `title`, `href`, `slot` |
+
+### Homepage
+
+| Event | When | Properties |
+|-------|------|------------|
+| `home_cta_click` | One of the three hero buttons | `cta`: `cohort`, `courses`, `questions` |
+| `home_section_viewed` | A homepage section scrolled into view (once per visit) | `section`: `hero_board`, `featured_questions`, `how_it_works`, `browse_hubs`, `coaching_cta` |
+| `home_carousel_moved` | Mobile hero board swiped to a card for the first time | `to_card` (2, 3) |
+| `home_pill_selected` | A role pill in Featured Questions | `pill` |
+| `home_view_all_click` | "View all" in Featured Questions | — |
+| `home_hub_click` | A company/category chip in "Browse Interview Questions" | `kind`, `name` |
+| `home_coaching_click` | "View Coaching" in the bottom banner | — |
+| `question_card_click` | Any question card opened (all pages) | `question_id`, `surface`: `home`, `list`, `related`, `hub`, `course` · `position` · `pill` (home only) |
 
 ### Adding an event
 

@@ -20,7 +20,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import QuestionCard from '@/components/questions/QuestionCard';
 import { RoleFilter, CompanyFilter, CategoryFilter, GeneralFilter, SortFilter } from '@/components/questions/QuestionFilters';
 import { toast } from 'sonner';
-import { track } from '@/lib/analytics';
+import { track, trackAttrs } from '@/lib/analytics';
 
 const PAGE_SIZE = 20;
 
@@ -315,9 +315,10 @@ export default function QuestionsClient() {
             </div>
           ) : (
             <>
-              {displayedQuestions.map((q) => (
+              {displayedQuestions.map((q, i) => (
                 <QuestionCard
                   key={q.id}
+                  linkAttrs={trackAttrs('question_card_click', { question_id: q.id, surface: 'list', position: i + 1 })}
                   question={q}
                   isSaved={savedIds.includes(q.id)}
                   isLiked={likedIds.has(q.id)}

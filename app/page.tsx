@@ -38,6 +38,7 @@ import { getHubTaxonomy } from '@/lib/hub-data';
 import { hubHref, type HubRef } from '@/lib/hubs';
 import { selectVisibleHeroItems } from '@/lib/hero';
 import type { HeroItem } from '@/types';
+import { trackAttrs, viewAttrs } from '@/lib/analytics';
 
 // ── Server-rendered + code-split FeaturedQuestionsSection ───────────────────
 // dynamic() keeps the component's JS in a separate chunk (doesn't bloat the
@@ -203,6 +204,7 @@ export default async function HomePage() {
     <Link
       key={hub.slug}
       href={hubHref(hub.kind, hub.name)}
+      {...trackAttrs('home_hub_click', { kind: hub.kind, name: hub.name })}
       className="px-3 py-1 rounded-full text-xs font-medium bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary transition-colors"
     >
       {hub.name} <span aria-hidden="true">({hub.count})</span>
@@ -229,7 +231,7 @@ export default async function HomePage() {
       </HydrationBoundary>
 
       {/* How It Works */}
-      <section className="container py-16 space-y-8">
+      <section className="container py-16 space-y-8" {...viewAttrs('home_section_viewed', { section: 'how_it_works' })}>
         <h2 className="font-heading font-bold text-2xl text-center">How It Works</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {steps.map((step) => (
@@ -246,7 +248,11 @@ export default async function HomePage() {
 
       {/* Browse hubs — crawlable links into the company/category landing pages */}
       {(browseCompanies.length > 0 || browseCategories.length > 0) && (
-        <section aria-label="Browse questions by company and category" className="container pb-16 space-y-6">
+        <section
+          aria-label="Browse questions by company and category"
+          className="container pb-16 space-y-6"
+          {...viewAttrs('home_section_viewed', { section: 'browse_hubs' })}
+        >
           <h2 className="font-heading font-bold text-2xl text-center">Browse Interview Questions</h2>
           {browseCompanies.length > 0 && (
             <div className="space-y-3">
@@ -264,7 +270,7 @@ export default async function HomePage() {
       )}
 
       {/* Coaching CTA */}
-      <section className="bg-gradient-brand py-16">
+      <section className="bg-gradient-brand py-16" {...viewAttrs('home_section_viewed', { section: 'coaching_cta' })}>
         <div className="container text-center space-y-6 max-w-2xl mx-auto">
           <Users className="h-10 w-10 text-primary-foreground mx-auto" />
           <h2 className="font-heading font-bold text-2xl md:text-3xl text-primary-foreground">
@@ -273,7 +279,7 @@ export default async function HomePage() {
           <p className="text-primary-foreground/80">
             1:1 mock interviews, resume reviews, and mentorship sessions.
           </p>
-          <Link href="/coaching" className="inline-block pt-1">
+          <Link href="/coaching" className="inline-block pt-1" {...trackAttrs('home_coaching_click')}>
             <Button size="lg" variant="secondary" className="gap-2 text-base px-8">
               View Coaching <ArrowRight className="h-4 w-4" />
             </Button>

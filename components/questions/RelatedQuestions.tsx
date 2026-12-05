@@ -15,6 +15,7 @@ import { ArrowRight } from 'lucide-react';
 import QuestionCard from '@/components/questions/QuestionCard';
 import QuestionPager from '@/components/questions/QuestionPager';
 import { useQuestionCardActions } from '@/hooks/useQuestionCardActions';
+import { trackAttrs } from '@/lib/analytics';
 import { viewAllLabel, type QuestionNeighbours, type RelatedCluster } from '@/lib/related-questions';
 
 interface Props {
@@ -47,9 +48,10 @@ export default function RelatedQuestions({ clusters, neighbours }: Props) {
             </Link>
           </div>
           <div className="space-y-3">
-            {cluster.items.map((q) => (
+            {cluster.items.map((q, i) => (
               <QuestionCard
                 key={q.id}
+                linkAttrs={trackAttrs('question_card_click', { question_id: q.id, surface: 'related', position: i + 1 })}
                 question={q}
                 isSaved={savedIds.includes(q.id)}
                 isLiked={likedIds.has(q.id)}

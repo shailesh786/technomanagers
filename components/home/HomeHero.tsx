@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { RotatingRoleHeadline } from '@/components/home/RotatingRoleHeadline';
+import { trackAttrs } from '@/lib/analytics';
 
 const pill =
   'inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-8 font-heading text-sm font-semibold shadow-sm ' +
@@ -25,14 +26,15 @@ export default function HomeHero() {
         </p>
 
         <div className="mt-6 flex w-full flex-col items-center gap-3 md:mt-7 md:w-auto md:flex-row md:gap-4">
-          <Link href="/cohort" className={cn(pill, 'bg-primary text-primary-foreground')}>
+          <Link href="/cohort" className={cn(pill, 'bg-primary text-primary-foreground')} {...trackAttrs('home_cta_click', { cta: 'cohort' })}>
             Join Next Cohort <ArrowRight className="h-[15px] w-[15px]" aria-hidden="true" />
           </Link>
-          <Link href="/courses" className={cn(pill, 'border border-border bg-background text-foreground')}>
+          <Link href="/courses" className={cn(pill, 'border border-border bg-background text-foreground')} {...trackAttrs('home_cta_click', { cta: 'courses' })}>
             Start Course
           </Link>
           <Link
             href="/questions"
+            {...trackAttrs('home_cta_click', { cta: 'questions' })}
             className="inline-flex h-12 items-center justify-center gap-2 rounded-full px-4 font-heading text-sm font-semibold text-primary hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             Explore Questions <ArrowRight className="h-[15px] w-[15px]" aria-hidden="true" />

@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import HeroCard from '@/components/home/HeroCard';
 import StartHereHeading from '@/components/home/StartHereHeading';
 import type { HeroItem } from '@/types';
+import { track as trackEvent, viewAttrs } from '@/lib/analytics';
 
 /**
  * Homepage Hero Priority Board.
@@ -21,6 +22,8 @@ import type { HeroItem } from '@/types';
 export default function HeroPriorityBoard({ items }: { items: HeroItem[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  // Cards already reached on the mobile slideshow, so each is reported once.
+  const reached = useRef(new Set<number>([0]));
 
   // Track left padding — cards snap to this inset (scroll-padding-left).
   const TRACK_INSET = 20;
@@ -40,6 +43,10 @@ export default function HeroPriorityBoard({ items }: { items: HeroItem[] }) {
       }
     });
     setActiveIndex(nearest);
+    if (!reached.current.has(nearest)) {
+      reached.current.add(nearest);
+      trackEvent('home_carousel_moved', { to_card: nearest + 1 });
+    }
   }, []);
 
   const scrollToIndex = useCallback((index: number) => {
@@ -66,7 +73,7 @@ export default function HeroPriorityBoard({ items }: { items: HeroItem[] }) {
   const clampedIndex = Math.min(activeIndex, items.length - 1);
 
   return (
-    <section aria-label="Start here" className="bg-muted">
+    <section aria-label="Start here" className="bg-muted" {...viewAttrs('home_section_viewed', { section: 'hero_board' })}>
       <div className="pb-[30px] pt-[26px] md:container md:pb-12 md:pt-8">
         {/* Header row */}
         <div className="mb-4 flex items-baseline justify-between gap-4 px-5 md:mb-7 md:px-0">
