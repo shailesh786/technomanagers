@@ -109,6 +109,19 @@ export function offerEndDay(offer: CourseOffer): string {
   );
 }
 
+/** "Ends Thu, 31 Dec · 11:59 PM IST" — the exact deadline, shown next to the countdown. */
+export function offerDeadlineText(offer: CourseOffer): string {
+  const end = new Date(offer.endsAt);
+  const day = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(end);
+  const time = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' })
+    .format(end)
+    .toUpperCase();
+  return `Ends ${day} · ${time} IST`;
+}
+
+/** Under 24 hours left — the offer UI switches to "Last day" wording. */
+export const OFFER_LAST_DAY_MS = 24 * 60 * 60 * 1000;
+
 /** The share-preview sentence for a live offer: "20% off for a limited time with code AIPM20, till 16 Nov." */
 export function offerShareLine(offer: CourseOffer): string {
   return `${offer.label} with code ${offer.code}, till ${offerEndDay(offer)}.`;

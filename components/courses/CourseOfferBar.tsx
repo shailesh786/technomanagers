@@ -9,7 +9,8 @@
 
 import { ArrowRight } from 'lucide-react';
 import { useCountdown } from '@/hooks/useCountdown';
-import type { CourseOffer } from '@/lib/course-pages';
+import { OFFER_LAST_DAY_MS, offerEndDay, type CourseOffer } from '@/lib/course-pages';
+import EnrollLink from '@/components/courses/EnrollLink';
 import { trackAttrs } from '@/lib/analytics';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -18,12 +19,12 @@ export default function CourseOfferBar({ offer, checkoutUrl }: { offer: CourseOf
   const { parts, ended } = useCountdown(offer.endsAt);
   if (ended) return null;
   const clock = parts ? `${parts[0]}d ${pad(parts[1])}:${pad(parts[2])}:${pad(parts[3])}` : '--d --:--:--';
+  const lastDay = parts !== null && Date.parse(offer.endsAt) - Date.now() < OFFER_LAST_DAY_MS;
 
   return (
-    <a
+    <EnrollLink
       href={checkoutUrl}
-      target="_blank"
-      rel="noopener noreferrer"
+      couponCode={offer.code}
       {...trackAttrs('course_checkout_click', { placement: 'offer_bar' })}
       className="group block bg-gradient-brand text-primary-foreground"
     >
@@ -33,7 +34,9 @@ export default function CourseOfferBar({ offer, checkoutUrl }: { offer: CourseOf
             <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-75 motion-safe:animate-ping" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success" />
           </span>
+          {lastDay && <span className="uppercase tracking-wide">Last day ·</span>}
           {offer.label}: use code <span className="font-heading font-extrabold tracking-[0.06em]">{offer.code}</span>
+          <span className="hidden font-normal opacity-85 min-[900px]:inline">till {offerEndDay(offer)}</span>
         </span>
         <span className="rounded-full bg-primary px-3 py-1 font-heading text-[13px] font-bold tabular-nums">
           {clock} left
@@ -42,6 +45,6 @@ export default function CourseOfferBar({ offer, checkoutUrl }: { offer: CourseOf
           Enroll now <ArrowRight className="h-4 w-4" aria-hidden />
         </span>
       </div>
-    </a>
+    </EnrollLink>
   );
 }
