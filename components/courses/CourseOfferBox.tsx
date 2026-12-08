@@ -14,13 +14,15 @@ import { useEffect, useState } from 'react';
 import { Check, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCountdown } from '@/hooks/useCountdown';
-import type { CourseOffer } from '@/lib/course-pages';
+import { OFFER_LAST_DAY_MS, offerDeadlineText, type CourseOffer } from '@/lib/course-pages';
 import { track } from '@/lib/analytics';
 
 const UNITS = ['days', 'hrs', 'min', 'sec'] as const;
 
 export default function CourseOfferBox({ offer }: { offer: CourseOffer }) {
   const { parts, ended } = useCountdown(offer.endsAt);
+  // Under 24h left (parts is null until mounted, so the server HTML never says it).
+  const lastDay = parts !== null && parts[0] === 0 && Date.parse(offer.endsAt) - Date.now() < OFFER_LAST_DAY_MS;
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -44,7 +46,8 @@ export default function CourseOfferBox({ offer }: { offer: CourseOffer }) {
   return (
     <div className="grid gap-3 rounded-xl border-[1.5px] border-dashed border-secondary/60 bg-muted p-4">
       <div className="flex items-center gap-2 text-sm font-semibold text-primary">
-        <Clock className="h-4 w-4 flex-none text-secondary" aria-hidden />
+        <Clock className={`h-4 w-4 flex-none ${lastDay ? 'text-destructive' : 'text-secondary'}`} aria-hidden />
+        {lastDay && <span className="rounded-full bg-destructive px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-destructive-foreground">Last day</span>}
         {offer.label}
       </div>
       <div className="flex items-center justify-between gap-3 rounded-lg border bg-background py-2.5 pl-4 pr-2.5">
@@ -60,7 +63,10 @@ export default function CourseOfferBox({ offer }: { offer: CourseOffer }) {
         </Button>
       </div>
       <div className="grid gap-1.5">
-        <span className="text-[13px] text-muted-foreground">Offer ends in</span>
+        <span className="flex flex-wrap items-baseline justify-between gap-x-2 text-[13px] text-muted-foreground">
+          <span>Offer ends in</span>
+          <span className="font-medium text-foreground">{offerDeadlineText(offer)}</span>
+        </span>
         <div className="grid grid-cols-4 gap-2" role="timer" aria-live="off">
           {UNITS.map((label, i) => (
             <div key={label} className="grid rounded-lg bg-primary py-2 text-center text-primary-foreground">
@@ -72,7 +78,9 @@ export default function CourseOfferBox({ offer }: { offer: CourseOffer }) {
           ))}
         </div>
       </div>
-      <p className="text-[13px] leading-[1.5] text-muted-foreground">Copy the code and apply it at checkout on Topmate.</p>
+      <p className="text-[13px] leading-[1.5] text-muted-foreground">
+        Enroll Now copies the code for you. Paste it at Topmate checkout; after the deadline the price goes back to normal.
+      </p>
     </div>
   );
 }

@@ -35,3 +35,44 @@ describe('course offer expiry', () => {
     expect(screen.queryByText('AIPM20')).toBeNull();
   });
 });
+
+describe('NYE-style offer copy and urgency', () => {
+  const nye = { label: 'New Year offer: 40% off', code: 'NYE27', endsAt: '2026-12-31T23:59:00+05:30' };
+  const NYE_END = Date.parse(nye.endsAt);
+
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('spells out the exact deadline in IST', async () => {
+    const { offerDeadlineText } = await import('@/lib/course-pages');
+    expect(offerDeadlineText(nye)).toBe('Ends Thu, 31 Dec · 11:59 PM IST');
+  });
+
+  it('says "Last day" only in the final 24 hours', () => {
+    vi.setSystemTime(NYE_END - 2 * 86_400_000);
+    const { unmount } = render(<CourseOfferBox offer={nye} />);
+    act(() => { vi.advanceTimersByTime(0); });
+    expect(screen.queryByText('Last day')).toBeNull();
+    unmount();
+
+    vi.setSystemTime(NYE_END - 3 * 3_600_000);
+    render(<CourseOfferBox offer={nye} />);
+    act(() => { vi.advanceTimersByTime(0); });
+    expect(screen.getByText('Last day')).toBeInTheDocument();
+  });
+
+  it('copies the code when the offer strip is clicked, without blocking the link', async () => {
+    vi.setSystemTime(NYE_END - 5 * 86_400_000);
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<CourseOfferBar offer={nye} checkoutUrl="https://topmate.io/x/pay" />);
+    act(() => { vi.advanceTimersByTime(0); });
+    const link = screen.getByRole('link');
+    expect(link).toHaveAttribute('href', 'https://topmate.io/x/pay');
+    expect(link).toHaveAttribute('target', '_blank');
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    link.addEventListener('click', (e) => e.preventDefault()); // keep jsdom from navigating
+    link.dispatchEvent(click);
+    expect(writeText).toHaveBeenCalledWith('NYE27');
+  });
+});
