@@ -9,7 +9,7 @@
  * CONSENT_VERSION in the same commit. Never edit the meaning of a past version.
  */
 import { z } from 'zod';
-import { COUNTRY_ISOS } from '@/lib/countries';
+import { COUNTRY_ISOS, countryByIso } from '@/lib/countries';
 
 /** Bump whenever any CONSENTS text, or a policy it points at, changes. */
 export const CONSENT_VERSION = '2026-11-22';
@@ -55,25 +55,68 @@ const trimmed = (max: number) => z.string().trim().max(max);
 const TICK_MESSAGE = 'Please tick this to continue';
 const mustTick = z.boolean().refine((v) => v === true, TICK_MESSAGE);
 
-/** Digits only (spaces, dashes and brackets are stripped before checking). */
-function normalisePhone(raw: string): string {
-  return raw.replace(/[\s\-().]/g, '');
+export const PHONE_INVALID = 'Enter the number without the country code (6 to 15 digits)';
+export const PHONE_OTHER_COUNTRY =
+  'This number has a different country code. Pick its country from the list, then enter the rest of the number';
+
+/**
+ * The national number as digits, however it was typed or autofilled:
+ * "+91 98765 43210", "0091-98765-43210", "919876543210", "098765 43210" and
+ * "98765 43210" all give 9876543210 when the picked country is India.
+ * Phone autofill on mobile often inserts the +91 prefix even though the
+ * country picker already shows it, which the old digits-only check rejected.
+ */
+export function normalisePhone(
+  raw: string,
+  country: string,
+): { ok: true; digits: string } | { ok: false; message: string } {
+  const compact = raw.replace(/[\s\u00a0]/g, '');
+  const international = compact.startsWith('+') || compact.startsWith('00');
+  let digits = compact.replace(/\D/g, '');
+  if (compact.startsWith('00')) digits = digits.slice(2);
+  const code = (countryByIso(country)?.dial ?? '').replace(/\D/g, '');
+
+  if (international) {
+    if (!code || !digits.startsWith(code)) return { ok: false, message: PHONE_OTHER_COUNTRY };
+    digits = digits.slice(code.length);
+  } else if (code && digits.startsWith(code) && digits.length >= code.length + 10) {
+    // Country code typed without the plus, e.g. 919876543210.
+    digits = digits.slice(code.length);
+  }
+  // Trunk prefix (098765 43210 in India, 07700 900123 in the UK). Italy keeps
+  // its leading 0 in international format, so leave Italian numbers alone.
+  if (country !== 'IT' && digits.startsWith('0')) digits = digits.slice(1);
+
+  return /^\d{6,15}$/.test(digits) ? { ok: true, digits } : { ok: false, message: PHONE_INVALID };
 }
 
 export const cohortApplicationSchema = z.object({
   fullName: trimmed(120).min(2, 'Please enter your name'),
   email: trimmed(200).toLowerCase().email('Please enter a valid email'),
   country: z.enum(COUNTRY_ISOS, { errorMap: () => ({ message: 'Pick your country' }) }),
+  // A loose check here so the message shows alongside other field errors; the
+  // number is normalised against the picked country at the end (normalisePhone).
   phone: z
     .string()
-    .transform(normalisePhone)
-    .pipe(z.string().regex(/^\d{6,15}$/, 'Please enter a valid phone number')),
+    .trim()
+    .min(1, 'Please enter your phone number')
+    .refine((v) => {
+      const n = v.replace(/\D/g, '').length;
+      return n >= 6 && n <= 18;
+    }, PHONE_INVALID),
   currentRole: z.enum(CURRENT_ROLES, { errorMap: () => ({ message: 'Please pick your current role' }) }),
   experience: z.enum(EXPERIENCE_BANDS, { errorMap: () => ({ message: 'Please pick your experience' }) }),
   primaryGoal: z.enum(PRIMARY_GOALS, { errorMap: () => ({ message: 'Please pick your main goal' }) }),
   consents: z.object({ agreement: mustTick }),
   /** Honeypot. Real people never see or fill it. */
   website: z.string().optional(),
+}).transform((app, ctx) => {
+  const phone = normalisePhone(app.phone, app.country);
+  if (phone.ok === false) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['phone'], message: phone.message });
+    return z.NEVER;
+  }
+  return { ...app, phone: phone.digits };
 });
 
 export type CohortApplicationInput = z.input<typeof cohortApplicationSchema>;
