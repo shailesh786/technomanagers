@@ -3,6 +3,9 @@ import {
   cohortApplicationSchema,
   consentSnapshot,
   CONSENTS,
+  normalisePhone,
+  PHONE_INVALID,
+  PHONE_OTHER_COUNTRY,
   type CohortApplicationRow,
 } from '@/lib/cohort-application';
 import { applicantEmail, deliverApplication, escapeHtml, sheetRow, teamBccList } from '@/lib/cohort-application-delivery';
@@ -30,6 +33,51 @@ describe('cohortApplicationSchema', () => {
 
   it('requires a phone number', () => {
     expect(cohortApplicationSchema.safeParse({ ...valid, phone: '' }).success).toBe(false);
+  });
+
+  it('accepts the formats phones autofill or people type, and stores the national number', () => {
+    for (const phone of [
+      '+91 98765 43210', // autofill adds the code even though the picker shows +91
+      '+919876543210',
+      '0091 98765 43210',
+      '91 98765 43210', // code without the plus
+      '098765 43210', // trunk 0
+      '98765-43210',
+      '(98765) 43210',
+      '98765\u00a043210', // non-breaking space from copy-paste
+    ]) {
+      const r = cohortApplicationSchema.safeParse({ ...valid, phone });
+      expect(r.success, phone).toBe(true);
+      if (r.success) expect(r.data.phone, phone).toBe('9876543210');
+    }
+  });
+
+  it('flags a number whose country code does not match the picked country', () => {
+    const r = cohortApplicationSchema.safeParse({ ...valid, phone: '+44 7700 900123' });
+    expect(r.success).toBe(false);
+    if (!r.success) {
+      const issue = r.error.issues.find((i) => i.path.join('.') === 'phone');
+      expect(issue?.message).toBe(PHONE_OTHER_COUNTRY);
+    }
+    // …and accepts it once that country is picked.
+    const uk = cohortApplicationSchema.safeParse({ ...valid, country: 'GB', phone: '+44 7700 900123' });
+    expect(uk.success && uk.data.phone).toBe('7700900123');
+  });
+
+  it('shows a phone error alongside other missing fields', () => {
+    const r = cohortApplicationSchema.safeParse({ ...valid, phone: '12', currentRole: undefined });
+    expect(r.success).toBe(false);
+    if (!r.success) {
+      const paths = r.error.issues.map((i) => i.path.join('.'));
+      expect(paths).toEqual(expect.arrayContaining(['phone', 'currentRole']));
+      expect(r.error.issues.find((i) => i.path[0] === 'phone')?.message).toBe(PHONE_INVALID);
+    }
+  });
+
+  it('normalisePhone keeps an Italian leading 0 and a US number with its 1', () => {
+    expect(normalisePhone('06 1234 5678', 'IT')).toEqual({ ok: true, digits: '0612345678' });
+    expect(normalisePhone('+1 (415) 555-0100', 'US')).toEqual({ ok: true, digits: '4155550100' });
+    expect(normalisePhone('1 415 555 0100', 'US')).toEqual({ ok: true, digits: '4155550100' });
   });
 
   it('rejects an unknown country', () => {
