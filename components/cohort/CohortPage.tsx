@@ -335,7 +335,7 @@ const FAQS: [string, string][] = [
   ['How much time per week do I need to commit?',
     '8 hours per week for Weeks 1–10 (4 live sessions of 2 hrs each). 6 hours per week for Weeks 11–12 (Demo Prep and Demo Day). Weekend Cohort: Saturday and Sunday, 10:30 AM–12:30 PM and 2:30–4:30 PM IST.'],
   ['What if I miss a session?',
-    'Instructor-led sessions are recorded and shared, and Office Hours run throughout the cohort so you can catch up. We strongly recommend attending live — the real value is in Q&A, peer reviews of your capstone work, and real-time mentor feedback on your specific prototype.'],
+    'Instructor-led sessions are recorded and shared, and Office Hours run throughout the cohort so you can catch up. 1:1s and student presentations (demo rehearsals and Demo Day) are live-only and not recorded, so everyone can present and get feedback freely. We strongly recommend attending live — the real value is in Q&A, peer reviews of your capstone work, and real-time mentor feedback on your specific prototype.'],
   ['What does the capstone look like at the end?',
     'A complete portfolio-ready AI product: a written spec, working prototype (RAG or agent), eval framework with a golden test set and launch threshold, GTM one-pager, risk + metrics doc, a polished 10–12 slide deck, and a 3-min recorded demo video. You present it live on Demo Day in front of a panel.'],
   ['Is this heavy on theory or hands-on building?',
