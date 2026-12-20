@@ -65,14 +65,49 @@ describe('NYE-style offer copy and urgency', () => {
     vi.setSystemTime(NYE_END - 5 * 86_400_000);
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    render(<CourseOfferBar offer={nye} checkoutUrl="https://topmate.io/x/pay" />);
+    render(<CourseOfferBar offer={nye} checkoutUrl="https://topmate.io/technomanagers/2033621/pay" />);
     act(() => { vi.advanceTimersByTime(0); });
     const link = screen.getByRole('link');
-    expect(link).toHaveAttribute('href', 'https://topmate.io/x/pay');
+    expect(link).toHaveAttribute('href', 'https://topmate.io/technomanagers/2033621/pay?coupon_code=NYE27');
     expect(link).toHaveAttribute('target', '_blank');
     const click = new MouseEvent('click', { bubbles: true, cancelable: true });
     link.addEventListener('click', (e) => e.preventDefault()); // keep jsdom from navigating
     link.dispatchEvent(click);
     expect(writeText).toHaveBeenCalledWith('NYE27');
+  });
+});
+
+describe('coupon in the checkout link', () => {
+  it('adds coupon_code to a Topmate /pay link and turns a product link into one', async () => {
+    const { checkoutUrlWithCoupon } = await import('@/lib/course-links');
+    expect(checkoutUrlWithCoupon('https://topmate.io/technomanagers/2033621/pay', 'AIPGM40')).toBe(
+      'https://topmate.io/technomanagers/2033621/pay?coupon_code=AIPGM40',
+    );
+    expect(checkoutUrlWithCoupon('https://topmate.io/technomanagers/1861184', 'AIPM20')).toBe(
+      'https://topmate.io/technomanagers/1861184/pay?coupon_code=AIPM20',
+    );
+  });
+
+  it('leaves the link alone without a code or off Topmate', async () => {
+    const { checkoutUrlWithCoupon } = await import('@/lib/course-links');
+    expect(checkoutUrlWithCoupon('https://topmate.io/technomanagers/2033621/pay', null)).toBe(
+      'https://topmate.io/technomanagers/2033621/pay',
+    );
+    expect(checkoutUrlWithCoupon('https://example.com/2033621/pay', 'X')).toBe('https://example.com/2033621/pay');
+  });
+
+  it('goes to the plain checkout link once the offer has ended', async () => {
+    const { default: EnrollLink } = await import('@/components/courses/EnrollLink');
+    const href = 'https://topmate.io/technomanagers/2033621/pay';
+    render(
+      <EnrollLink href={href} couponCode="AIPGM40" offerEndsAt="2020-01-01T00:00:00Z">
+        Enroll
+      </EnrollLink>,
+    );
+    const link = screen.getByRole('link');
+    expect(link).toHaveAttribute('href', `${href}?coupon_code=AIPGM40`);
+    link.addEventListener('click', (e) => e.preventDefault());
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(link).toHaveAttribute('href', href);
   });
 });

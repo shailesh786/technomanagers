@@ -25,6 +25,7 @@ export default function CourseOfferBar({ offer, checkoutUrl }: { offer: CourseOf
     <EnrollLink
       href={checkoutUrl}
       couponCode={offer.code}
+      offerEndsAt={offer.endsAt}
       {...trackAttrs('course_checkout_click', { placement: 'offer_bar' })}
       className="group block bg-gradient-brand text-primary-foreground"
     >

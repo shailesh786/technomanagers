@@ -79,7 +79,7 @@ export default function CourseOfferBox({ offer }: { offer: CourseOffer }) {
         </div>
       </div>
       <p className="text-[13px] leading-[1.5] text-muted-foreground">
-        Enroll Now copies the code for you. Paste it at Topmate checkout; after the deadline the price goes back to normal.
+        Enroll Now opens Topmate checkout with the code already applied (and copies it, in case you need to paste it). After the deadline the price goes back to normal.
       </p>
     </div>
   );

@@ -7,8 +7,8 @@
  * Everything is in the server HTML — FAQ answers sit inside native
  * <details>, so they are crawlable while collapsed and need no client JS. The
  * curriculum shows module cards only (CurriculumGrid), never lesson titles. The only client island is the practice question cards (like /
- * save). Every Enroll button opens the Topmate product page in a new tab;
- * no price is shown on-site.
+ * save). Every Enroll button opens Topmate checkout in a new tab, with the
+ * coupon already applied while an offer runs; no price is shown on-site.
  */
 
 import Image from 'next/image';
@@ -69,24 +69,30 @@ function InstructorAvatar({ instructor, sizes, className, alt = '' }: { instruct
 
 /**
  * `placement` says which Enroll button was used — recorded with the click.
- * With a live offer the click also copies the coupon (EnrollLink).
+ * With a live offer the link carries the coupon and the click also copies it
+ * (EnrollLink).
  */
 function EnrollButton({
   href,
   placement,
-  couponCode,
+  offer,
   size,
   className,
 }: {
   href: string;
   placement: string;
-  couponCode?: string | null;
+  offer: CourseOffer | null;
   size?: 'lg';
   className?: string;
 }) {
   return (
     <Button asChild size={size} className={className}>
-      <EnrollLink href={href} couponCode={couponCode} {...trackAttrs('course_checkout_click', { placement })}>
+      <EnrollLink
+        href={href}
+        couponCode={offer?.code}
+        offerEndsAt={offer?.endsAt}
+        {...trackAttrs('course_checkout_click', { placement })}
+      >
         Enroll Now <ArrowRight />
       </EnrollLink>
     </Button>
@@ -199,7 +205,7 @@ export default function CourseDetail({ page, course, related, questions, offer }
                     See pricing and check out securely. Access is shared right after payment.
                   </span>
                 </div>
-                <EnrollButton href={checkoutUrl} couponCode={offer?.code} placement="header_mobile" size="lg" />
+                <EnrollButton href={checkoutUrl} offer={offer} placement="header_mobile" size="lg" />
               </div>
             </header>
 
@@ -252,7 +258,7 @@ export default function CourseDetail({ page, course, related, questions, offer }
                     Every lesson, case study and interview question opens on Topmate as soon as you enroll.
                   </span>
                 </div>
-                <EnrollButton href={checkoutUrl} couponCode={offer?.code} placement="curriculum" size="lg" />
+                <EnrollButton href={checkoutUrl} offer={offer} placement="curriculum" size="lg" />
               </div>
             </section>
 
@@ -393,7 +399,7 @@ export default function CourseDetail({ page, course, related, questions, offer }
                 </div>
                 {offer && <CourseOfferBox offer={offer} />}
                 <div className="grid gap-2">
-                  <EnrollButton href={checkoutUrl} couponCode={offer?.code} placement="sidebar" size="lg" className="w-full" />
+                  <EnrollButton href={checkoutUrl} offer={offer} placement="sidebar" size="lg" className="w-full" />
                   <div className="flex items-center justify-center gap-1.5 text-[13px] text-muted-foreground">
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                     Opens Topmate for pricing and checkout
@@ -422,7 +428,7 @@ export default function CourseDetail({ page, course, related, questions, offer }
           <span className="truncate font-heading text-[15px] font-bold">{page.breadcrumb}</span>
           <span className="text-xs text-muted-foreground">{shortProof}</span>
         </div>
-        <EnrollButton href={checkoutUrl} couponCode={offer?.code} placement="sticky_mobile" />
+        <EnrollButton href={checkoutUrl} offer={offer} placement="sticky_mobile" />
       </div>
 
       {related.length > 0 && (
@@ -449,7 +455,12 @@ export default function CourseDetail({ page, course, related, questions, offer }
           <h2 className="font-heading text-[30px] font-bold leading-[1.2]">{page.ctaTitle}</h2>
           <p className="text-base opacity-85">{page.ctaSub}</p>
           <Button asChild size="lg" variant="secondary">
-            <EnrollLink href={checkoutUrl} couponCode={offer?.code} {...trackAttrs('course_checkout_click', { placement: 'final_cta' })}>
+            <EnrollLink
+              href={checkoutUrl}
+              couponCode={offer?.code}
+              offerEndsAt={offer?.endsAt}
+              {...trackAttrs('course_checkout_click', { placement: 'final_cta' })}
+            >
               Enroll Now <ArrowRight />
             </EnrollLink>
           </Button>
