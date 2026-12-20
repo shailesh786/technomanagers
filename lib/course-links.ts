@@ -29,3 +29,25 @@ export function courseHref(course: Pick<Course, 'id' | 'external_url'>): { href:
   const slug = coursePageSlug(course);
   return slug ? { href: `/courses/${slug}`, external: false } : { href: course.external_url, external: true };
 }
+
+/**
+ * The checkout link with the coupon already applied: Topmate's
+ * /<handle>/<serviceId>/pay page takes ?coupon_code=<CODE>. A Topmate product
+ * page link (no /pay) is turned into its /pay link. Anything else — or no code
+ * — comes back unchanged.
+ */
+export function checkoutUrlWithCoupon(url: string, code: string | null | undefined): string {
+  if (!code) return url;
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return url;
+  }
+  if (!/(^|\.)topmate\.io$/.test(parsed.hostname)) return url;
+  const m = parsed.pathname.match(/^\/([^/]+)\/(\d+)(?:\/pay)?\/?$/);
+  if (!m) return url;
+  parsed.pathname = `/${m[1]}/${m[2]}/pay`;
+  parsed.searchParams.set('coupon_code', code);
+  return parsed.toString();
+}

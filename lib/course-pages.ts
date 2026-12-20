@@ -186,7 +186,11 @@ export const SHAILESH_SHARMA: CourseInstructor = {
   links: [{ label: 'YouTube', href: INSTRUCTOR_YOUTUBE_URL }],
 };
 
-// Bio, role and photo still to come from Priyanka — keep this to facts until then.
+// PLACEHOLDERS: Priyanka still to send these. Keep them to facts she gives; never invent any.
+//   TODO(priyanka) photoUrl — portrait URL (Supabase storage or Cloudinary); the page shows "PD" initials until then
+//   TODO(priyanka) role     — current title and employer
+//   TODO(priyanka) bio      — 3–4 lines
+//   TODO(priyanka) stats    — credentials as { value, label } pairs, shown under the bio
 export const PRIYANKA_DALMIA: CourseInstructor = {
   name: 'Priyanka Dalmia',
   role: 'Instructor, TechnoManagers',
@@ -199,6 +203,42 @@ const PAY_FAQ = {
   q: 'How do I enroll?',
   a: 'Enroll Now opens the course on Topmate, where you see the current price and check out securely. Course access is shared right after payment.',
 };
+
+/**
+ * AI Program Management course totals, as on Topmate. Every count on its page
+ * (hero facts, enroll card, curriculum header, FAQ, final CTA, meta
+ * description, course promo card) is built from here — change a number once.
+ */
+export const PGM_COURSE = {
+  lessons: 40,
+  videos: 38,
+  pdfs: 2,
+  hours: 9,
+  /**
+   * One interview guide per company, in the TPM Interview Prep Guides module.
+   * Add a company here and the module's lesson count and all the copy follow.
+   */
+  tpmGuides: [
+    { company: 'Meta', kind: 'TPM' },
+    { company: 'Google', kind: 'TPM' },
+    { company: 'Amazon', kind: 'TPM' },
+    { company: 'Netflix', kind: 'Program Manager' },
+  ],
+} as const;
+
+const PGM_COMPANIES = PGM_COURSE.tpmGuides.map((g) => g.company);
+/** "Meta, Google, Amazon & Netflix" */
+const PGM_COMPANIES_TEXT = `${PGM_COMPANIES.slice(0, -1).join(', ')} & ${PGM_COMPANIES[PGM_COMPANIES.length - 1]}`;
+const PGM_GUIDES_COUNT = PGM_COURSE.tpmGuides.length;
+/** "Meta, Google and Amazon TPM guides, plus a Netflix Program Manager guide" */
+const PGM_GUIDES_SENTENCE = (() => {
+  const tpm = PGM_COURSE.tpmGuides.filter((g) => g.kind === 'TPM').map((g) => g.company);
+  const other = PGM_COURSE.tpmGuides.filter((g) => g.kind !== 'TPM');
+  const tpmText = tpm.length > 1 ? `${tpm.slice(0, -1).join(', ')} and ${tpm[tpm.length - 1]}` : tpm.join('');
+  const extra = other.map((g) => `a ${g.company} ${g.kind} guide`).join(' and ');
+  return extra ? `${tpmText} TPM guides, plus ${extra}` : `${tpmText} TPM guides`;
+})();
+const PGM_TOTALS = `${PGM_COURSE.lessons} lessons · ~${PGM_COURSE.hours} hours`;
 
 const ALL_COURSE_PAGES: readonly CoursePageContent[] = [
   {
@@ -382,9 +422,8 @@ const ALL_COURSE_PAGES: readonly CoursePageContent[] = [
     slug: 'ai-program-management-course',
     courseId: COURSE_PAGE_IDS['ai-program-management-course'],
     checkoutUrl: 'https://topmate.io/technomanagers/2033621/pay',
-    seoTitle: 'AI Program Management Course 2026: TPM & AI PgM Interview Prep',
-    metaDescription:
-      'Lead AI programs with real technical depth: ML, GenAI, RAG and AI change management, plus Meta and Google TPM interview guides. Lifetime access.',
+    seoTitle: 'AI Program Management Course 2027: TPM Interview Prep',
+    metaDescription: `${PGM_COURSE.lessons} lessons (~${PGM_COURSE.hours} hours) of ML, GenAI, RAG and AI program delivery, plus ${PGM_COMPANIES_TEXT} TPM/PgM interview guides. Lifetime access.`,
     breadcrumb: 'AI Program Management',
     category: 'Program Management',
     badge: 'AI Edition',
@@ -392,18 +431,18 @@ const ALL_COURSE_PAGES: readonly CoursePageContent[] = [
     titleLead: 'AI Program Management',
     titleRest: ' Course',
     headline:
-      'Learn machine learning, GenAI, LLMs and RAG as a program manager, drive AI change management, and crack AI program manager interviews at top tech companies.',
+      `Learn machine learning, GenAI, LLMs and RAG as a program manager, drive AI change management, and crack AI program manager interviews at top tech companies. Includes ${PGM_COMPANIES_TEXT} TPM/PgM interview guides.`,
     proof: { rating: null, ratingCount: null, ratingLabel: 'ratings', enrolled: null, enrolledLabel: 'learners enrolled' },
     facts: [
-      { label: 'Format', value: 'Self-paced video' },
-      { label: 'Videos', value: '32+' },
-      { label: 'Interview types', value: '5 covered' },
+      { label: 'Lessons', value: `${PGM_COURSE.lessons} (${PGM_COURSE.videos} videos, ${PGM_COURSE.pdfs} PDFs)` },
+      { label: 'Length', value: `About ${PGM_COURSE.hours} hours` },
+      { label: 'Company TPM guides', value: `${PGM_GUIDES_COUNT} companies` },
       { label: 'Access', value: 'Lifetime' },
     ],
     includes: [
-      { icon: Video, text: '32+ video lessons' },
-      { icon: BookOpen, text: '7 modules, self-paced' },
-      { icon: MessageCircle, text: 'Meta and Google TPM interview guides' },
+      { icon: Video, text: `${PGM_COURSE.lessons} lessons: ${PGM_COURSE.videos} videos and ${PGM_COURSE.pdfs} PDFs` },
+      { icon: BookOpen, text: `About ${PGM_COURSE.hours} hours, self-paced` },
+      { icon: MessageCircle, text: `${PGM_GUIDES_COUNT} company TPM/PgM interview guides (${PGM_COMPANIES.join(', ')})` },
       { icon: Clock, text: 'Lifetime access' },
       { icon: Shield, text: 'Certificate of Competency in AI Program Management' },
     ],
@@ -412,17 +451,25 @@ const ALL_COURSE_PAGES: readonly CoursePageContent[] = [
       'This AI program manager course bridges traditional Program Management and the ambiguous world of AI: the ML and LLM foundations, prototyping with vibe coding, change management for GenAI adoption, and the five interview types you will face at top tech companies.',
     ],
     outcomes: [
+      { title: `Crack TPM Interviews at ${PGM_COMPANIES_TEXT}`, desc: `${PGM_GUIDES_SENTENCE}: how each loop is structured, what interviewers score and the real questions they ask.` },
       { title: 'Machine Learning and GenAI for Program Managers', desc: 'The ML lifecycle, LLMs and RAG, explained so you can lead AI programs and hold your own with engineers.' },
       { title: 'Run AI Programs End to End', desc: 'Plan and deliver probabilistic AI work, from model uncertainty to launch, without faking the technical depth.' },
       { title: 'Prototype With Advanced Prompting and Vibe Coding', desc: 'Validate AI ideas and automate workflows yourself instead of waiting for engineering bandwidth.' },
       { title: 'Drive AI Change Management', desc: 'Drive GenAI adoption and navigate organisational friction when rolling out AI tools.' },
       { title: 'Solve AI Program Cases From First Principles', desc: 'Break down never-before-seen AI program challenges and scope them like the top 1%.' },
-      { title: 'Crack AI Program Manager Interviews', desc: 'Behavioural, execution, ambiguity, stakeholder and metrics rounds, plus Meta and Google TPM interview guides.' },
+      { title: 'Crack AI Program Manager Interviews', desc: 'Behavioural, execution, ambiguity, stakeholder and metrics rounds, the five interview types you will face.' },
     ],
-    modulesSummary: '7 modules · 32+ videos',
+    modulesSummary: `8 modules · ${PGM_TOTALS}`,
     moduleUnit: 'Module',
     modules: [
-      { title: 'AI Program Manager Interview Prep', summary: 'The full AI program manager interview loop: program responsibilities, change management, behavioural and leadership, execution and delivery, ambiguity, stakeholders and metrics.', tags: ['Behavioural & leadership', 'Execution & delivery', 'Ambiguity', 'Stakeholders', 'Metrics', 'Meta & Google TPM guides'], lessons: 15, highlight: true },
+      { title: 'AI Program Manager Interview Prep', summary: 'The full AI program manager interview loop: program responsibilities, change management, behavioural and leadership, execution and delivery, ambiguity, stakeholders and metrics.', tags: ['Behavioural & leadership', 'Execution & delivery', 'Ambiguity', 'Stakeholders', 'Metrics', 'Meta & Google TPM guides'], lessons: 13 },
+      {
+        title: 'TPM Interview Prep Guides',
+        summary: `One guide per company for the TPM and Program Manager loop: ${PGM_GUIDES_SENTENCE}. How each loop is structured, what interviewers score and the real questions they ask.`,
+        tags: [],
+        lessons: PGM_GUIDES_COUNT,
+        highlight: true,
+      },
       { title: 'AI & Machine Learning', summary: 'AI program management starts here: the AI flywheel, the AI product lifecycle and the ML data pipelines your programs depend on.', tags: ['AI program management', 'AI flywheel', 'AI lifecycle', 'ML data pipelines'], lessons: 4 },
       { title: 'AI Algorithms & Applications', summary: 'Regression and decision trees, and where each one fits in a real AI program.', tags: ['Linear regression', 'Logistic regression', 'Decision trees'], lessons: 3 },
       { title: 'Generative AI', summary: 'How generative AI and LLMs work, and the advanced prompting techniques that make their output reliable.', tags: ['Generative AI', 'LLMs', 'Advanced prompting'], lessons: 4 },
@@ -433,6 +480,7 @@ const ALL_COURSE_PAGES: readonly CoursePageContent[] = [
     forWho: [
       'Program and project managers moving onto AI and GenAI programs',
       'TPMs preparing for Staff and Principal PgM roles at top tech firms',
+      `Candidates with an upcoming ${PGM_COMPANIES.slice(0, -1).join(', ')} or ${PGM_COMPANIES[PGM_COMPANIES.length - 1]} TPM/PgM loop`,
       'Consultants and operations leads switching into Program Management',
     ],
     notFor: [
@@ -446,22 +494,24 @@ const ALL_COURSE_PAGES: readonly CoursePageContent[] = [
       { quote: 'Great content', name: 'Anonymous', role: 'Oct 2025' },
     ],
     instructor: PRIYANKA_DALMIA,
-    promo: { pitch: 'Lead AI programs with real technical depth, plus Meta and Google TPM interview guides.', proof: '32+ videos · lifetime access', promoCategories: ['Program Management'] },
+    promo: { pitch: `Lead AI programs with real technical depth, plus ${PGM_COMPANIES_TEXT} TPM/PgM interview guides.`, proof: `${PGM_TOTALS} · lifetime access`, promoCategories: ['Program Management'] },
     questionCategory: 'Program Management',
     faqs: [
       { q: 'What is AI Program Management?', a: 'Running programs that ship AI and ML products. AI is probabilistic, so planning, delivery and change management work differently from traditional software.' },
       { q: 'Who is this AI program management course for?', a: 'Program and project managers moving onto AI and GenAI programs, TPMs preparing for Staff and Principal roles at top tech firms, and consultants and operations leads switching into Program Management.' },
       { q: 'Do I need a technical background?', a: 'No. ML, LLMs and RAG are explained without jargon so you can lead conversations with engineers.' },
-      { q: 'Does it help with Technical Program Manager (TPM) interviews?', a: 'Yes. Alongside the five AI program manager interview rounds, it includes dedicated Meta and Google Technical Program Manager (TPM) interview guides.' },
-      { q: 'Is this AI program manager course online and self-paced?', a: 'Yes. It is an online, self-paced course with 32+ video lessons and lifetime access.' },
-      { q: 'Which interview rounds are covered?', a: 'Behavioural & Leadership, Program Execution & Delivery, Ambiguity & Problem Solving, Cross Functional & Stakeholder Management, and Domain & Metrics Execution, plus dedicated Meta and Google Technical Program Manager (TPM) interview guides.' },
+      { q: 'Does it include TPM interview guides?', a: `Yes: ${PGM_GUIDES_SENTENCE}, alongside the five AI program manager interview rounds.` },
+      { q: 'How is this different from the AI Product Management course?', a: 'This course is about delivering AI programs and cracking Program Manager and TPM interviews. The AI Product Management course is about product sense, building AI products and cracking AI PM interviews.' },
+      { q: 'How long is the course?', a: `${PGM_COURSE.lessons} lessons (${PGM_COURSE.videos} videos and ${PGM_COURSE.pdfs} PDFs), about ${PGM_COURSE.hours} hours in total. It is self-paced with lifetime access.` },
+      { q: 'Is this AI program manager course online and self-paced?', a: `Yes. It is an online, self-paced course with ${PGM_COURSE.lessons} lessons and lifetime access.` },
+      { q: 'Which interview rounds are covered?', a: `Behavioural & Leadership, Program Execution & Delivery, Ambiguity & Problem Solving, Cross Functional & Stakeholder Management, and Domain & Metrics Execution, plus ${PGM_GUIDES_SENTENCE}.` },
       { q: 'Do I get a certificate?', a: 'Yes, a Certificate of Competency in AI Program Management.' },
       { q: 'How long do I have access?', a: 'Lifetime access.' },
       PAY_FAQ,
     ],
     relatedSlugs: ['ai-product-management-course'],
     ctaTitle: 'Become an AI Program Manager',
-    ctaSub: '32+ videos, 5 interview types and a certificate.',
+    ctaSub: `${PGM_COURSE.lessons} lessons, about ${PGM_COURSE.hours} hours, ${PGM_GUIDES_COUNT} company TPM guides and a certificate.`,
   },
 ];
 
