@@ -10,7 +10,7 @@
  *   - CTA links, via useCohortSettings, with the constants below as fallback.
  *   - Testimonials, passed in as props so the wall is server-rendered HTML.
  *     Everything else on the page is static content held in the constants
- *     below (PHASES, MILESTONES, INCLUDED, OUTCOMES, FAQS, WHO, COMPARISON).
+ *     below (PHASES, MILESTONES, OUTCOMES, FAQS, WHO, COMPARISON).
  *
  * Colours all resolve through the `C` map to the site's design tokens — see
  * the note above it before adding a new one.
@@ -27,7 +27,7 @@ import type { CohortTestimonial } from '@/types';
 import {
   ArrowRight, Check, X, Calendar, Clock, Video, Monitor, Mic, Trophy,
   Briefcase, TrendingUp, Code2, GraduationCap, Route, Puzzle, ChevronDown,
-  MessageCircle, Users, BookOpen, Award,
+  MessageCircle, BookOpen, Award,
 } from 'lucide-react';
 
 // Our own application form (consents + email copies + admin view). The admin
@@ -284,13 +284,13 @@ const PHASES = [
         ],
       },
       {
-        n: 'WEEK 12', title: '🎤 Demo Day', sub: 'Live presentation · Portfolio published · Certificate awarded',
+        n: 'WEEK 12', title: '🎤 Demo Day', sub: 'Live presentation · Certificate awarded',
         goal: '',
         highlight: true,
         sessions: [
           ['Demo Day Session 1', '8-min capstone + 5-min Q&A + scoring'],
-          ['Demo Day Session 2', 'Remaining presentations + Best Project awards + speed interviews'],
-          ['Wrap-up', 'Portfolio published, LinkedIn post, certificate, alumni community'],
+          ['Demo Day Session 2', 'Remaining presentations'],
+          ['Wrap-up', 'Final discussion + open Q&A on anything about the cohort · LinkedIn post, certificate'],
         ],
       },
     ],
@@ -309,29 +309,7 @@ const MILESTONES = [
   ['09', 'Strategy + Model Decision', 'GTM one-pager + model comparison matrix + cost + latency strategy', 'Strategy doc + model doc'],
   ['10', 'Interview Ready', '15-answer story bank, 2 mock rounds scored, enterprise case study teardown', 'Interview doc + case analysis'],
   ['11', 'Presentation Ready', 'Full capstone deck (10–12 slides) + demo video + mock demo + 2 interview answers', 'Deck + demo video'],
-  ['12', '🎤 Demo Day', 'Live 8-min presentation + portfolio published + LinkedIn post + certificate awarded', 'Live demo + portfolio'],
-];
-
-const INCLUDED = [
-  '45 live sessions across 12 weeks',
-  '10 hands-on Demo / Demo Hours sessions',
-  '8 structured Interview Prep modules',
-  '2 full Mock Interview rounds (mentor scored)',
-  'Office Hours throughout for Q&A + STAR practice',
-  'Portfolio-ready AI product capstone (all 12 weeks)',
-  'Working RAG prototype + AI Agent prototype',
-  'Eval framework with golden test set + launch threshold',
-  'Spec-driven dev workflow using Claude / AI tools',
-  '8-principle UX audit + AI UX copy',
-  'Bias audit + Responsible AI section + 3 launch guardrails',
-  'Full metrics stack: NSM + supporting + guardrails + A/B',
-  'GTM one-pager + model selection matrix + cost strategy',
-  '15-answer STAR story bank across 2 mock rounds',
-  'Final capstone deck (10–12 slides) + recorded demo video',
-  '🎤 Live Demo Day + Best Project awards + speed interviews',
-  'Certificate of completion',
-  'Async course access + alumni community',
-  'All session recordings + bonus content vault',
+  ['12', '🎤 Demo Day', 'Live 8-min presentation + LinkedIn post + certificate awarded', 'Live demo + portfolio'],
 ];
 
 const OUTCOMES = [
@@ -342,7 +320,7 @@ const OUTCOMES = [
   'AI PM strategy depth — model selection, latency, cost-quality tradeoffs, GTM, competitive moats',
   '8 structured Interview Prep modules + 2 full mock rounds with mentor scoring and written feedback',
   '15-answer STAR story bank, polished interview prep doc, capstone framed as interview answers',
-  'Live Demo Day — panel Q&A, certificate awarded, portfolio published, LinkedIn launch post',
+  'Live Demo Day — panel Q&A, certificate awarded, LinkedIn launch post',
 ];
 
 const FAQS: [string, string][] = [
@@ -357,7 +335,7 @@ const FAQS: [string, string][] = [
   ['How much time per week do I need to commit?',
     '8 hours per week for Weeks 1–10 (4 live sessions of 2 hrs each). 6 hours per week for Weeks 11–12 (Demo Prep and Demo Day). Weekend Cohort: Saturday and Sunday, 10:30 AM–12:30 PM and 2:30–4:30 PM IST.'],
   ['What if I miss a session?',
-    'All sessions are recorded and shared. Office Hours run throughout the cohort so you can catch up. We strongly recommend attending live — the real value is in Q&A, peer reviews of your capstone work, and real-time mentor feedback on your specific prototype.'],
+    'Instructor-led sessions are recorded and shared, and Office Hours run throughout the cohort so you can catch up. We strongly recommend attending live — the real value is in Q&A, peer reviews of your capstone work, and real-time mentor feedback on your specific prototype.'],
   ['What does the capstone look like at the end?',
     'A complete portfolio-ready AI product: a written spec, working prototype (RAG or agent), eval framework with a golden test set and launch threshold, GTM one-pager, risk + metrics doc, a polished 10–12 slide deck, and a 3-min recorded demo video. You present it live on Demo Day in front of a panel.'],
   ['Is this heavy on theory or hands-on building?',
@@ -376,7 +354,7 @@ const WHO = [
 ] as const;
 
 const COMPARISON: Array<[string, string, string]> = [
-  ['Format', '45 recorded videos, ~7 hrs total', '45 live sessions, ~90 hrs total'],
+  ['Format', '48 videos, ~22 hrs total', '45 live sessions, ~90 hrs total'],
   ['Pace', 'Self-paced, lifetime access', 'Structured 12-week schedule'],
   ['Projects you build', '1 prototype demo', '10+ projects across 12 weeks'],
   ['Capstone product', '✕', 'Full AI product: spec → prototype → evals + Demo Day'],
@@ -384,12 +362,11 @@ const COMPARISON: Array<[string, string, string]> = [
   ['Mentor feedback', '✕', 'Weekly office hours + scored reviews'],
   ['Interview prep', '20 questions + answers (recorded)', '10 dedicated sessions (20 hrs) + frameworks to tackle every AI PM question type'],
   ['Mock interviews', '✕', '2 full 3-round loops, mentor scored + written feedback'],
-  ['Demo Day', '✕', 'Live 8-min presentation + panel Q&A + Best Project awards'],
+  ['Demo Day', '✕', 'Live 8-min presentation + panel Q&A'],
   ['Strategy & depth classes', '✕', 'GTM, AI Pricing, Model Selection, Latency, AI Safety, AI Analytics, AI ROI'],
   ['SDD + AI Agents + UX', '✕', 'Spec-Driven Development, Agents deep dive (MCP, A2A), UI/UX for AI'],
   ['AI Case Studies (B2C + B2B)', 'PDF book only', '4 hrs of live case study discussion with frameworks'],
   ['Tools: n8n, Claude Skills, Lovable', 'Lovable demo only', 'Hands-on with all three + deployment'],
-  ['Peer community', '✕', 'Alumni network'],
   ['Best for', 'Learning AI PM concepts at your own speed', 'Getting job-ready with proof of work + portfolio'],
 ];
 
@@ -600,7 +577,6 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
             [Mic, <>Live <b>Demo Day</b> + certificate</>],
             [BookOpen, <><b>10 Interview Prep</b> + 10 Demo Sessions</>],
             [Trophy, <>Portfolio-ready <b>AI product</b> capstone</>],
-            [Users, <>Alumni community</>],
           ].map(([Icon, label]: any, i) => (
             <div key={i} className="flex items-center gap-2">
               <Icon className="w-4 h-4 shrink-0" style={{ color: C.cyan }} />
@@ -748,21 +724,6 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
             </div>
           </section>
 
-          {/* INCLUDED */}
-          <section id="includes" {...viewAttrs('cohort_section_viewed', { section: 'includes' })}>
-            <Eyebrow>— EVERYTHING INCLUDED</Eyebrow>
-            <h2 className="text-3xl md:text-5xl font-extrabold mb-3" style={heading}>Every single thing you get</h2>
-            <p className="text-lg mb-10" style={{ color: C.body }}>Not a recorded course. Every item below is live, hands-on, and mentor-guided.</p>
-            <div className="grid md:grid-cols-2 gap-4">
-              {INCLUDED.map((item, i) => (
-                <div key={i} className="flex items-start gap-3 p-4 rounded-xl" style={{ background: '#fff', border: `1px solid ${C.border}` }}>
-                  <Check className="w-5 h-5 shrink-0 mt-0.5" style={{ color: C.success }} />
-                  <span style={{ color: C.body }}>{item}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-
           {/* OUTCOMES */}
           <section id="outcomes" {...viewAttrs('cohort_section_viewed', { section: 'outcomes' })}>
             <Eyebrow>— CORE OUTCOMES</Eyebrow>
@@ -820,7 +781,7 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
               {[
                 [Calendar, <><b style={{ color: C.text }}>Starts {NEXT_COHORT_START_LABEL}</b> · 12-week live cohort</>],
                 [Clock, <><b style={{ color: C.text }}>Weekend Cohort:</b> Sat + Sun · 10:30–12:30 &amp; 2:30–4:30 PM IST</>],
-                [Video, '45 live sessions + recordings'],
+                [Video, '45 live sessions · instructor-led sessions recorded'],
                 [Monitor, '10 hands-on Demo sessions'],
                 [Mic, '2 mock interview rounds'],
                 [Trophy, 'Live Demo Day + certificate'],
@@ -837,7 +798,6 @@ export default function CohortPage({ testimonials }: { testimonials: CohortTesti
                 'Working RAG + AI Agent prototype',
                 'Eval framework + golden test set',
                 'AI PM interview preparation',
-                'Alumni community',
               ].map((t, i) => (
                 <div key={i} className="flex items-start gap-2">
                   <Check className="w-4 h-4 shrink-0 mt-0.5" style={{ color: C.success }} />

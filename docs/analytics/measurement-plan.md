@@ -171,7 +171,7 @@ UTM parameters, device, country.
 | Event | When | Properties |
 |-------|------|------------|
 | `cohort_bar_click` / `cohort_bar_dismissed` | Site-wide announcement bar | — |
-| `cohort_section_viewed` | A section of `/cohort` scrolled into view (once per visit to the page) | `section`: `curriculum`, `reviews`, `who`, `comparison`, `capstone`, `includes`, `outcomes`, `faqs`, `final_cta` |
+| `cohort_section_viewed` | A section of `/cohort` scrolled into view (once per visit to the page) | `section`: `curriculum`, `reviews`, `who`, `comparison`, `capstone`, `outcomes`, `faqs`, `final_cta` |
 | `cohort_apply_click` | Any Apply Now button | `placement`: `hero`, `sidebar`, `final_cta`, `mobile_bar` |
 | `cohort_whatsapp_click` | Any WhatsApp button | `placement` |
 | `cohort_week_expanded` | A curriculum week opened | `week` |
