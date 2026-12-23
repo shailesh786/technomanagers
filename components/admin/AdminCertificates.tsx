@@ -196,7 +196,7 @@ export default function AdminCertificates() {
       ) : isLoading ? (
         <Skeleton className="h-40 w-full" />
       ) : (
-        <div className="border rounded-lg overflow-x-auto">
+        <div className="relative border rounded-lg overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-muted text-left">
               <tr>
