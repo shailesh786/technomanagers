@@ -286,6 +286,7 @@ NEXT_PUBLIC_LEADS_SHEET_URL=    # "Google Sheet" button in Admin → Leads
 - ❌ Do not run `git add -A` or `git add .` — always add specific files to avoid committing `.env.local` or build artifacts
 - ❌ Do not use `useSearchParams()` in `components/analytics/AnalyticsEvents.tsx` or anything else mounted in the root layout — it bails every page out of static rendering
 - ❌ Do not send names, emails, phone numbers or free-text answers as analytics event properties
+- ❌ Do not embed or select from `profiles` in public or member-facing queries — its rows hold emails and only the owner and admins can read them. Comment authors come from the `author_name` / `author_avatar_url` computed fields
 - ❌ Do not commit unless explicitly asked
 
 ---

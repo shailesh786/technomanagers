@@ -40,11 +40,14 @@ describe('query keys', () => {
 
 describe('fetchCommentsPage', () => {
   it('requests top-level, non-deleted comments for the question, newest first, one page at a time', async () => {
-    const rows = [{ id: 'c1' }];
+    const rows = [{ id: 'c1', author_name: 'Asha', author_avatar_url: 'a.png' }];
     const { client, calls } = fakeClient({ data: rows });
     const page = await fetchCommentsPage(client, 'q1', 'newest', 0);
 
-    expect(page).toEqual({ data: rows, nextOffset: COMMENTS_PAGE_SIZE });
+    expect(page).toEqual({
+      data: [{ id: 'c1', profile: { full_name: 'Asha', avatar_url: 'a.png' } }],
+      nextOffset: COMMENTS_PAGE_SIZE,
+    });
     expect(calls).toEqual([
       ['from', ['question_comments']],
       ['select', [COMMENT_SELECT]],
@@ -72,6 +75,12 @@ describe('fetchCommentsPage', () => {
   });
 });
 
+describe('COMMENT_SELECT', () => {
+  it('never reads the profiles table, whose rows hold emails', () => {
+    expect(COMMENT_SELECT).not.toMatch(/profile|user_id\(|email/);
+  });
+});
+
 describe('nextCommentsPageParam', () => {
   it('stops after a short page and continues after a full one', () => {
     expect(nextCommentsPageParam({ data: [], nextOffset: 10 })).toBeUndefined();
@@ -81,9 +90,11 @@ describe('nextCommentsPageParam', () => {
 
 describe('fetchQuestionReplies', () => {
   it('requests every non-deleted reply on the question in one query, oldest first', async () => {
-    const rows = [{ id: 'r1' }];
+    const rows = [{ id: 'r1', author_name: null, author_avatar_url: null }];
     const { client, calls } = fakeClient({ data: rows });
-    await expect(fetchQuestionReplies(client, 'q1')).resolves.toEqual(rows);
+    await expect(fetchQuestionReplies(client, 'q1')).resolves.toEqual([
+      { id: 'r1', profile: { full_name: null, avatar_url: null } },
+    ]);
     expect(calls).toEqual([
       ['from', ['question_comments']],
       ['select', [COMMENT_SELECT]],
