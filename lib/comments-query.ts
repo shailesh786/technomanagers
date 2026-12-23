@@ -36,7 +36,20 @@ export interface CommentsPage {
 }
 
 export const COMMENTS_PAGE_SIZE = 10;
-export const COMMENT_SELECT = '*, profile:user_id(id, full_name, avatar_url)';
+// author_name / author_avatar_url are computed fields (SQL functions on
+// question_comments). Do NOT embed profiles here: its rows hold emails and are
+// readable only by their owner and admins.
+export const COMMENT_SELECT = '*, author_name, author_avatar_url';
+
+type CommentRow = Omit<Comment, 'profile'> & {
+  author_name: string | null;
+  author_avatar_url: string | null;
+};
+
+/** Folds the flat author fields into the `profile` shape the UI renders. */
+export function toComment({ author_name, author_avatar_url, ...row }: CommentRow): Comment {
+  return { ...row, profile: { full_name: author_name ?? null, avatar_url: author_avatar_url ?? null } };
+}
 
 export const commentsQueryKey = (questionId: string, sort: CommentSort) =>
   ['comments', questionId, sort] as const;
@@ -69,7 +82,7 @@ export async function fetchCommentsPage(
     console.error('Failed to fetch comments:', error);
     throw error;
   }
-  return { data: (data ?? []) as unknown as Comment[], nextOffset: offset + COMMENTS_PAGE_SIZE };
+  return { data: ((data ?? []) as unknown as CommentRow[]).map(toComment), nextOffset: offset + COMMENTS_PAGE_SIZE };
 }
 
 /** Offset of the page after `lastPage`, or undefined once a short page signals the end. */
@@ -95,7 +108,7 @@ export async function fetchQuestionReplies(client: AnyClient, questionId: string
     console.error('Failed to fetch replies:', error);
     throw error;
   }
-  return (data ?? []) as unknown as Comment[];
+  return ((data ?? []) as unknown as CommentRow[]).map(toComment);
 }
 
 /** Groups reply rows under their parent comment id, preserving row order. */
