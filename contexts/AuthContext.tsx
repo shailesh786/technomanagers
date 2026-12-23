@@ -27,6 +27,8 @@ interface AuthContextType {
   profile: Profile | null;
   isAdmin: boolean;
   isLoading: boolean;
+  /** Signed in, but the profile (and so isAdmin) hasn't been fetched yet. */
+  isProfileLoading: boolean;
   /** `source` says which button started it — recorded for the sign-in funnel. */
   signInWithGoogle: (source: SignInSource) => Promise<void>;
   signOut: () => Promise<void>;
@@ -37,6 +39,9 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  // Whose profile fetch has finished, successfully or not. Compared by id, so a
+  // token refresh for the same user never flips isProfileLoading back to true.
+  const [profileCheckedFor, setProfileCheckedFor] = useState<string | null>(null);
   // Start true so every consumer sees isLoading=true before the INITIAL_SESSION
   // event fires — prevents a flash where user=null && isLoading=false causes
   // protected pages to redirect before auth has had a chance to resolve.
@@ -45,12 +50,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const supabase = createSupabaseBrowserClient();
 
   const fetchProfile = async (userId: string) => {
-    const { data } = await supabase
-      .from('profiles')
-      .select('id, email, full_name, avatar_url, is_admin, commenting_disabled, created_at, updated_at')
-      .eq('id', userId)
-      .single();
-    setProfile(data as Profile | null);
+    try {
+      const { data } = await supabase
+        .from('profiles')
+        .select('id, email, full_name, avatar_url, is_admin, commenting_disabled, created_at, updated_at')
+        .eq('id', userId)
+        .single();
+      setProfile(data as Profile | null);
+    } finally {
+      setProfileCheckedFor(userId);
+    }
   };
 
   useEffect(() => {
@@ -103,10 +112,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [supabase]);
 
   const isAdmin = profile?.is_admin ?? false;
+  const isProfileLoading = !!user && profileCheckedFor !== user.id;
 
   const value = useMemo(
-    () => ({ user, profile, isAdmin, isLoading, signInWithGoogle, signOut }),
-    [user, profile, isAdmin, isLoading, signInWithGoogle, signOut],
+    () => ({ user, profile, isAdmin, isLoading, isProfileLoading, signInWithGoogle, signOut }),
+    [user, profile, isAdmin, isLoading, isProfileLoading, signInWithGoogle, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
