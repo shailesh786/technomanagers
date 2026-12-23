@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
-import { Plus, Pencil, Trash2, Eye, LayoutDashboard, BookOpen, Users, HelpCircle, GraduationCap, ArrowLeft, Mail, Download, Search, ChevronLeft, ChevronRight, Loader2, CloudUpload, X, ShieldAlert, Tags, Calendar, Building2, GalleryHorizontalEnd, Rocket, MessageSquareQuote, Inbox } from 'lucide-react';
+import { Plus, Pencil, Trash2, Eye, LayoutDashboard, BookOpen, Users, HelpCircle, GraduationCap, ArrowLeft, Mail, Download, Search, ChevronLeft, ChevronRight, Loader2, CloudUpload, X, ShieldAlert, Tags, Calendar, Building2, GalleryHorizontalEnd, Rocket, MessageSquareQuote, Inbox, Award } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import AdminModeration from '@/components/admin/AdminModeration';
 import { useFlaggedCount } from '@/hooks/useModeration';
@@ -25,6 +25,7 @@ import { useCompaniesWithCounts, useAllCompanies, useCreateCompany, useUpdateCom
 import AdminHeroBoard from '@/components/admin/AdminHeroBoard';
 import AdminCohortTestimonials from '@/components/admin/AdminCohortTestimonials';
 import AdminCohortApplications from '@/components/admin/AdminCohortApplications';
+import AdminCertificates from '@/components/admin/AdminCertificates';
 import { useCohortSettings, useUpdateCohortSettings } from '@/hooks/useCohortSettings';
 import CompanyMultiSelect from '@/components/admin/CompanyMultiSelect';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -34,7 +35,7 @@ import type { Question, Course, CoachingService, Profile, Event } from '@/types'
 
 const supabase = createSupabaseBrowserClient();
 
-type AdminTab = 'leads' | 'questions' | 'courses' | 'coaching' | 'events' | 'moderation' | 'users' | 'waitlist' | 'roles' | 'categories' | 'companies' | 'homepage' | 'cohort' | 'testimonials';
+type AdminTab = 'leads' | 'questions' | 'courses' | 'coaching' | 'events' | 'moderation' | 'users' | 'waitlist' | 'roles' | 'categories' | 'companies' | 'homepage' | 'cohort' | 'testimonials' | 'certificates';
 
 export default function Admin() {
   // /admin/leads opens straight on the Leads tab (linked from the new-lead email).
@@ -47,6 +48,7 @@ export default function Admin() {
     { id: 'leads' as const,      label: 'Leads',                               icon: Inbox },
     { id: 'cohort' as const,     label: 'Cohort',                              icon: Rocket },
     { id: 'testimonials' as const, label: 'Testimonials', shortLabel: 'Revws', icon: MessageSquareQuote },
+    { id: 'certificates' as const, label: 'Certificates', shortLabel: 'Certs', icon: Award },
     { id: 'questions' as const,  label: 'Questions',                           icon: HelpCircle },
     { id: 'roles' as const,      label: 'Roles',                               icon: Tags },
     { id: 'categories' as const, label: 'Categories',   shortLabel: 'Cats',   icon: Tags },
@@ -127,6 +129,7 @@ export default function Admin() {
         {tab === 'leads' && <AdminCohortApplications />}
         {tab === 'cohort' && <AdminCohortSettings />}
         {tab === 'testimonials' && <AdminCohortTestimonials />}
+        {tab === 'certificates' && <AdminCertificates />}
         {tab === 'questions' && <AdminQuestions />}
         {tab === 'roles' && <AdminRoles />}
         {tab === 'categories' && <AdminCategories />}
