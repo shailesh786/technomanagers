@@ -22,6 +22,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import MyCertificates from '@/components/profile/MyCertificates';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserSavedQuestionsWithDetails, useUserComments } from '@/hooks/useProfile';
 import { useUserLikedQuestions } from '@/hooks/useLikes';
@@ -77,6 +78,8 @@ export default function ProfilePage() {
           )}
         </div>
       </div>
+
+      <MyCertificates userId={user.id} />
 
       <Tabs value={defaultTab} onValueChange={handleTabChange}>
         <TabsList className="w-full grid grid-cols-3">

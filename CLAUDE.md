@@ -315,6 +315,9 @@ NEXT_PUBLIC_LEADS_SHEET_URL=    # "Google Sheet" button in Admin → Leads
 | `app/cohort/apply/page.tsx` + `components/cohort/CohortApplyForm.tsx` | Cohort application (lead) form — replaces the HubSpot and Topmate lead forms (same fields and single consent as Topmate); consent starts unticked |
 | `lib/cohort-application.ts` | Form schema, options and consent wording (Topmate wording) + `CONSENT_VERSION` (bump it when wording changes; each row stores the exact text it was submitted with) |
 | `app/api/cohort-applications/route.ts` | Validates, saves via the service-role client, then emails applicant + team (Resend) and appends to the Google Sheet (Apps Script); delivery failures are recorded, never lose the lead |
+| `lib/certificates.ts` + `app/api/certificates/[id]/route.ts` | Cohort certificate downloads. `get_my_certificates()` matches the session email (never `profiles.email`); the PDF sits in the private `certificates` bucket and is served by a 60-second signed link |
+| `components/profile/MyCertificates.tsx` | Certificate card on /profile — renders nothing for people without one |
+| `components/admin/AdminCertificates.tsx` | Admin → Certificates: paste rows from the register sheet, bulk-upload PDFs (matched on serial AND name), change login email, remove |
 | `lib/countries.ts` | Country names + calling codes for the phone field |
 | `lib/cohort-application-delivery.ts` | One email per lead (to the applicant, team on BCC; Resend id stored as `resend_email_id`) + Sheet row; each channel optional via env vars |
 | `components/admin/AdminCohortApplications.tsx` | Admin → Leads: list, consents, delivery status, status + notes, CSV export |
@@ -371,6 +374,7 @@ NEXT_PUBLIC_LEADS_SHEET_URL=    # "Google Sheet" button in Admin → Leads
 | `hero_items` | Hero Priority Board items — priority 1..3 = slotted, NULL = bench; visible flag, IST schedule window, 16:9 image, surface |
 | `cohort_settings` | Single-row config for cohort page CTA links (apply_url, whatsapp_url) |
 | `cohort_testimonials` | Cohort review wall — kind: text / video (YouTube) / image; visible flag, display_order |
+| `cohort_certificates` | Issued certificates (id, name, login email, PDF path); admin-only via RLS, members read through `get_my_certificates()` |
 | `cohort_applications` | Cohort application leads + consent snapshot; written only by the API route (service role), admin read/update via RLS |
 
 ### Key RPCs
