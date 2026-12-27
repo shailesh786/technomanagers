@@ -15,6 +15,7 @@ import type { Course } from '@/types';
 export const COURSE_PAGE_IDS = {
   'ai-product-management-course': '21bfa747-3127-4205-82f8-9d2f8cf6839f',
   'ai-program-management-course': 'ac715e2c-78bb-42b3-89e3-61454cd812a8',
+  'ab-testing-interview-course': 'd8f4126a-5956-48cc-b4f5-a826dc0574a6',
 } as const;
 
 export type CoursePageSlug = keyof typeof COURSE_PAGE_IDS;
