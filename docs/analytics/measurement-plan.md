@@ -115,10 +115,59 @@ almost nothing.
 | H27 | Almost nobody gets below the "Start here" board | `home_section_viewed` by `section` ÷ homepage visitors; `$pageleave` scroll depth | Move anything that matters above the fold; cut or shorten what sits below | Lower sections earn their place; measure each one's click rate |
 | H28 | Hero board slot decides clicks more than content | `hero_card_click` by `slot` vs `title`, before and after swapping card order in admin | Put the offer you most want to sell in slot 1 | Content matters: keep the strongest card wherever it is |
 | H29 | Mobile visitors rarely swipe past the first hero card | `home_carousel_moved` (`to_card` 2, 3) ÷ mobile homepage visitors | Cards 2–3 are invisible on mobile: stack them or pick one | The carousel works; keep it |
+| | **Answered 27 Dec 2026 — true.** 19 of 55 mobile visits that saw the board reached card 2 (35%), 16 reached card 3 (29%). The carousel was replaced by a stacked list; `home_carousel_moved` no longer fires | | | |
 | H30 | Featured questions turn visitors into readers | `question_card_click` (surface `home`), `home_pill_selected`, `home_view_all_click` ÷ `featured_questions` views | Keep it, maybe move it up | Replace with something that sells (cohort proof, course card) |
 | H31 | "How It Works" and the bottom coaching banner are dead weight | `how_it_works` / `coaching_cta` section views and `home_coaching_click` | Remove them: shorter page, same results | Keep; coaching banner pays for itself |
 | H32 | Visitors who reach the cohort from the homepage apply as often as those who land on `/cohort` directly | Application rate for people with `home_cta_click` (`cohort`) or a cohort hero card vs. `/cohort` entrants | The homepage pitch works; send ads/links to `/` freely | Send all cohort traffic straight to `/cohort` |
 | H33 | Signed-in visitors ("<Name>, start here.") use the homepage differently from anonymous ones | Any of the above split by `$identify`d persons | Personalise more (resume where you left off) | Personalisation is cosmetic; don't extend it |
+
+#### Readout, 6–27 Dec 2026 (22 days) — the "Start here" board
+
+Bots removed (97 of 273 homepage sessions fired no interaction event at all,
+mostly single hits from FR / VN / JP / HK). Small numbers: directional only.
+
+| Measure | All | Desktop | Mobile |
+|---------|-----|---------|--------|
+| Real homepage visits (139 people, about 8 a day) | 176 | 104 | 72 |
+| Saw the board | 152 | 97 | 55 |
+| Clicked a hero card | 34 (22%) | 26 (27%) | 8 (15%) |
+| Clicked one of the three hero buttons | 37 | 19 | 18 |
+| Clicked either | 66 (38%) | | |
+| Clicked nothing | 44 (25%) | | |
+
+- By card (visits): cohort 19, AI PM course 16, question bank 9. Weekly card
+  click rate stayed between 18% and 27%.
+- After the click: cohort card → 19 on `/cohort` → 3 applications. "Join Next
+  Cohort" button → 20 → 4 applications. "Start Course" button → 11 → 9 reached
+  a course page → 5 went to checkout with the coupon.
+- The course card linked straight to the Topmate product page, so nothing after
+  the click was measurable, and its offer line named a coupon that did not
+  exist. Both were corrected in Admin on 27 Dec 2026: it now opens
+  `/courses/ai-product-management-course`.
+- No card had an image, so the top 241px of each was an empty gradient and the
+  titles started 877px down. 80 of 104 desktop visits had a window shorter than
+  850px: their first screen showed three blue blocks and no offer text.
+- Who lands here: 61 direct and 57 Google entries out of 128; Search Console
+  shows the Google clicks are almost all the brand name. 64% were on their first
+  visit on that device.
+- The homepage reaches 22% of site visitors (139 of 629). `/cohort` had 377
+  people and the AI PM course page 239, so keep homepage work small.
+
+What changed on 27 Dec 2026 (branch `feat/home-board-compact`): cards without
+an image are compact, so titles sit about 200px higher; the mobile carousel
+became a stacked list. Read these roughly three weeks after it ships, against
+the table above:
+
+| # | Hypothesis | How to read it | If true | If false |
+|---|-----------|----------------|---------|----------|
+| H34 | Putting the card title and offer on the first screen lifts desktop card clicks | `hero_card_click` visits ÷ `hero_board` views on desktop, `layout = compact`. Was 27% | Above ~33%: keep compact; add images only if they don't push text back down | Flat: the block was not the limit — test proof under the hero (H36) |
+| H35 | Showing all three cards without a swipe lifts mobile card clicks | Same ratio on mobile. Was 15%, and the question bank card got 1 click | Above ~22% with cards 2–3 getting clicks: keep the list | Flat: phones route through the three buttons; consider dropping the board below them |
+| H36 | First-time visitors leave because nothing on the first screen says why to trust us | Share of homepage visits with no click. Was 25% | A proof line under the hero is the next test | Leave the hero alone |
+| H37 | Sending the course card to our own course page beats sending it to Topmate | `course_checkout_click` after a slot-2 `hero_card_click`. Was unmeasurable; the "Start Course" button route managed 5 of 11 | Around 40% or more reach checkout: keep it on-site | Much lower: the extra page costs more than the coupon gains — link the `/pay?coupon_code=` URL directly |
+| H38 | The three hero buttons and the three cards duplicate each other | Share of visits clicking either. Was 38% | If cards rise and buttons fall by the same amount, cut to one button | Both grow: they serve different visitors, keep both |
+
+An A/B test is not possible at about 8 visits a day; these are before/after
+reads.
 
 **Not measurable on-site:** payments on Topmate, WhatsApp conversations, and
 which applicants enrol. Keep comparing weekly against Topmate's dashboard and the
@@ -194,7 +243,7 @@ UTM parameters, device, country.
 | `course_filter_click` | A category pill on `/courses` | `category` (`all` for the reset pill) |
 | `coaching_service_click` | A coaching card (goes to Topmate) | `service` |
 | `event_click` | Register / Join on an event | `event`, `status` |
-| `hero_card_click` | A homepage hero card | `title`, `href`, `slot` |
+| `hero_card_click` | A homepage hero card | `title`, `href`, `slot` · `layout`: `compact` (no card has an image) or `media` (from 27 Dec 2026; earlier clicks have no `layout` and were all on the old image-block cards) |
 
 ### Homepage
 
@@ -202,7 +251,7 @@ UTM parameters, device, country.
 |-------|------|------------|
 | `home_cta_click` | One of the three hero buttons | `cta`: `cohort`, `courses`, `questions` |
 | `home_section_viewed` | A homepage section scrolled into view (once per visit) | `section`: `hero_board`, `featured_questions`, `how_it_works`, `browse_hubs`, `coaching_cta` |
-| `home_carousel_moved` | Mobile hero board swiped to a card for the first time | `to_card` (2, 3) |
+| `home_carousel_moved` | **Retired 27 Dec 2026** with the mobile carousel. Until then: mobile hero board swiped to a card for the first time | `to_card` (2, 3) |
 | `home_pill_selected` | A role pill in Featured Questions | `pill` |
 | `home_view_all_click` | "View all" in Featured Questions | — |
 | `home_hub_click` | A company/category chip in "Browse Interview Questions" | `kind`, `name` |

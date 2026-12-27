@@ -331,8 +331,8 @@ NEXT_PUBLIC_LEADS_SHEET_URL=    # "Google Sheet" button in Admin → Leads
 | `lib/supabase/public.ts` | Cookieless anon client — use for all ISR/cached public reads |
 | `lib/supabase/middleware-client.ts` | Session-refresh client (middleware.ts only) |
 | `middleware.ts` | Edge: session guard on `/profile`, `/admin`, `/auth`, admin preview only — public routes skip it |
-| `components/home/HeroPriorityBoard.tsx` | Homepage hero: static 3-card board (md+), manual scroll-snap slideshow below; renders nothing with 0 visible items |
-| `components/home/HeroCard.tsx` | Single hero card (white/navy surface, 16:9 image or gradient fallback); whole card is one link |
+| `components/home/HeroPriorityBoard.tsx` | Homepage hero: 3-card board — three columns on md+, stacked on mobile (no carousel; removed Dec 2026 after the readout in `docs/analytics/measurement-plan.md`). Server component. Renders nothing with 0 visible items |
+| `components/home/HeroCard.tsx` | Single hero card (white/navy surface); whole card is one link. With an image: 16:9 picture on top. Without: compact, glyph chip beside the kicker and no picture area. A gradient stand-in appears only on md+ when another card has an image (`mediaRow`) |
 | `components/admin/AdminHeroBoard.tsx` | Admin hero slots UI — 3 priority slots, visibility switches, editor with live preview, bench |
 | `lib/hero.ts` | Hero selection logic: visibility + IST schedule window + priority sort + cap 3; promotion planner |
 | `components/cohort/CohortPage.tsx` | Cohort page; CTA links from `cohort_settings`, testimonials passed in as props from the server route. All colours resolve through the `C` map to design tokens — read the note above it before adding one |

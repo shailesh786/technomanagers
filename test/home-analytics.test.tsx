@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: null, profile: null }) }));
 
 import HomeHero from '@/components/home/HomeHero';
 import HeroPriorityBoard from '@/components/home/HeroPriorityBoard';
-import { resetAnalyticsForTests, setAnalyticsClient, parseTrackProps } from '@/lib/analytics';
+import { resetAnalyticsForTests, parseTrackProps } from '@/lib/analytics';
 import type { HeroItem } from '@/types';
 
 const item = (id: string, priority: number): HeroItem => ({
@@ -53,26 +53,16 @@ describe('homepage analytics', () => {
     expect(parseTrackProps(section.getAttribute('data-track-props'))).toEqual({ section: 'hero_board' });
   });
 
-  it('reports each mobile card the first time it is swiped to', () => {
-    const capture = vi.fn();
-    setAnalyticsClient({ capture });
+  it('tags every hero card with its slot and the board layout', () => {
     render(<HeroPriorityBoard items={[item('a', 1), item('b', 2), item('c', 3)]} />);
-    const track = screen.getByRole('group');
-    const cards = Array.from(track.children) as HTMLElement[];
-    cards.forEach((card, i) => Object.defineProperty(card, 'offsetLeft', { value: 20 + i * 300 }));
-
-    const scrollTo = (left: number) => {
-      Object.defineProperty(track, 'scrollLeft', { value: left, configurable: true });
-      fireEvent.scroll(track);
-    };
-    scrollTo(300); // card 2
-    scrollTo(0); // back to card 1 — already counted
-    scrollTo(300); // card 2 again — already counted
-    scrollTo(600); // card 3
-
-    expect(capture.mock.calls).toEqual([
-      ['home_carousel_moved', { to_card: 2 }],
-      ['home_carousel_moved', { to_card: 3 }],
-    ]);
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(3);
+    links.forEach((link, i) => {
+      expect(link).toHaveAttribute('data-track', 'hero_card_click');
+      expect(parseTrackProps(link.getAttribute('data-track-props'))).toMatchObject({
+        slot: i + 1,
+        layout: 'compact',
+      });
+    });
   });
 });
