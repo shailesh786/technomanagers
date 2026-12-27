@@ -3,6 +3,8 @@ import { COURSE_PAGE_IDS, checkoutUrlWithCoupon, courseHref, coursePageSlug } fr
 import { AB_COMPANY_COUNT, AB_COURSE, COURSE_PAGES, DEFAULT_OFFER_LABEL, courseOfferFromRow, coursePromoFor, getCoursePage, questionCoursePromo, offerEndDay, offerShareLine, proofLine } from '@/lib/course-pages';
 import { timeLeft } from '@/hooks/useCountdown';
 import { spanningCards } from '@/components/courses/CurriculumGrid';
+import { ALL_COURSES, courseCategoryPills, coursesInCategory } from '@/lib/course-list';
+import { courseCardFacts, offerBadgeText } from '@/lib/course-pages';
 
 describe('course pages content', () => {
   it('has unique slugs and course ids, and related slugs that exist', () => {
@@ -294,5 +296,49 @@ describe('curriculum grid layout', () => {
   it('leaves full rows alone', () => {
     expect(spanningCards([m(), m(true), m(), m()])).toEqual([false, false, false, false]);
     expect(spanningCards([m(), m(), m()])).toEqual([false, false, true]);
+  });
+});
+
+describe('/courses listing', () => {
+  const rows = [
+    { id: 'a', category: 'Product Management' },
+    { id: 'b', category: 'Product Management' },
+    { id: 'c', category: 'Program Management' },
+    { id: 'd', category: ' Product & Analytics ' },
+    { id: 'e', category: null },
+  ];
+
+  it('builds one pill per category in course order, with counts, after All', () => {
+    expect(courseCategoryPills(rows)).toEqual([
+      { name: ALL_COURSES, count: 5 },
+      { name: 'Product Management', count: 2 },
+      { name: 'Program Management', count: 1 },
+      { name: 'Product & Analytics', count: 1 },
+    ]);
+  });
+
+  it('shows no pills when there is nothing to choose between', () => {
+    expect(courseCategoryPills([{ category: 'Product Management' }, { category: 'Product Management' }])).toEqual([]);
+    expect(courseCategoryPills([])).toEqual([]);
+  });
+
+  it('filters by pill, and falls back to every course for All or an unknown pill', () => {
+    expect(coursesInCategory(rows, 'Product Management').map((r) => r.id)).toEqual(['a', 'b']);
+    expect(coursesInCategory(rows, 'Product & Analytics').map((r) => r.id)).toEqual(['d']);
+    expect(coursesInCategory(rows, ALL_COURSES)).toHaveLength(5);
+    expect(coursesInCategory(rows, 'Gone')).toHaveLength(5);
+  });
+
+  it('gives every on-site course a fact line for its card, and words the offer badge with its last day', () => {
+    const facts = courseCardFacts();
+    for (const p of COURSE_PAGES) {
+      expect(facts[p.courseId], p.slug).toBeTruthy();
+      expect(p.promo.proof.startsWith(facts[p.courseId]), p.slug).toBe(true);
+      expect(facts[p.courseId], p.slug).not.toMatch(/lifetime/i);
+    }
+    expect(facts[getCoursePage('ab-testing-interview-course')!.courseId]).toBe('26 lessons');
+    expect(offerBadgeText({ label: '25% off launch offer', code: 'ABTEST25', endsAt: '2027-01-10T18:29:00+00:00' })).toBe(
+      '25% off launch offer · till 10 Jan',
+    );
   });
 });

@@ -16,17 +16,26 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowRight, BookOpen, Tag } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { courseHref } from '@/lib/course-links';
 import type { Course } from '@/types';
 import { trackAttrs } from '@/lib/analytics';
 
-interface CourseCardProps {
-  course: Course;
+/** Extras the /courses listing adds to a card; "Related courses" passes none. */
+export interface CourseCardMeta {
+  /** Short checkable line, e.g. "26 lessons". */
+  facts?: string;
+  /** Live offer shown on the thumbnail, e.g. "25% off launch offer · till 10 Jan". */
+  offer?: string;
 }
 
-export default function CourseCard({ course }: CourseCardProps) {
+interface CourseCardProps {
+  course: Course;
+  meta?: CourseCardMeta;
+}
+
+export default function CourseCard({ course, meta }: CourseCardProps) {
   const { href, external } = courseHref(course);
   const tracking = trackAttrs('course_card_click', { course: course.title, external });
   const className = 'group block rounded-xl border bg-background overflow-hidden shadow-sm hover:shadow-md transition-all duration-200';
@@ -45,6 +54,12 @@ export default function CourseCard({ course }: CourseCardProps) {
         ) : (
           <BookOpen className="h-12 w-12 text-primary-foreground/80" />
         )}
+        {meta?.offer && (
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-background px-2.5 py-1 font-heading text-xs font-semibold text-primary shadow-md">
+            <Tag className="h-3 w-3" aria-hidden />
+            {meta.offer}
+          </span>
+        )}
       </div>
 
       <div className="p-5 space-y-3">
@@ -55,6 +70,7 @@ export default function CourseCard({ course }: CourseCardProps) {
           {course.title}
         </h3>
         <p className="text-sm text-muted-foreground line-clamp-2">{course.short_description}</p>
+        {meta?.facts && <p className="text-[13px] font-medium text-foreground">{meta.facts}</p>}
         <div className="flex items-center gap-2 text-sm font-medium text-secondary">
           {external ? 'Start Course' : 'View Course'} <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
         </div>

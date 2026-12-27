@@ -53,6 +53,7 @@ export type AnalyticsEvent =
   | 'course_card_click' // { course, external }
   | 'course_checkout_click' // { placement }
   | 'course_coupon_copied' // { code }
+  | 'course_filter_click' // { category }
   | 'coaching_service_click' // { service }
   | 'event_click' // { event, status }
   | 'hero_card_click' // { title, href, slot }

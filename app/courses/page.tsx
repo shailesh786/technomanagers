@@ -7,6 +7,8 @@ import { QueryClient, HydrationBoundary, dehydrate } from '@tanstack/react-query
 import type { Metadata } from 'next';
 import CoursesPage from '@/components/courses/CoursesPage';
 import { createSupabasePublicClient } from '@/lib/supabase/public';
+import { courseCardFacts, courseOfferFromRow, offerBadgeText } from '@/lib/course-pages';
+import type { CourseListMeta } from '@/lib/course-list';
 import { coursesJsonLd } from '@/lib/marketing-jsonld';
 import { serializeJsonLd } from '@/lib/question-seo';
 import { resolveSiteUrl } from '@/lib/site-url';
@@ -19,12 +21,12 @@ export const metadata: Metadata = {
   // No "| Technomanagers" suffix — the root layout's title.template appends it.
   title: 'PM Courses',
   description:
-    'Level up your product management skills with structured courses designed by industry experts.',
+    'Self-paced courses for product managers, analysts and program managers: AI product management, PM interview prep, A/B testing and case interviews.',
   alternates: { canonical: '/courses' },
   openGraph: {
     title: 'PM Courses',
     description:
-      'Structured PM courses to sharpen your product strategy, execution, and interview skills.',
+      'Self-paced courses for product managers, analysts and program managers: AI product management, PM interview prep, A/B testing and case interviews.',
     type: 'website',
     url: '/courses',
   },
@@ -48,6 +50,25 @@ export default async function Courses() {
     queryFn: async () => courses,
   });
 
+  // Card extras, kept out of the ['courses'] rows so that query stays the
+  // same shape as useCourses(). Offers are read on their own: if that read
+  // fails the cards simply show no offer badge.
+  const { data: offerRows } = await supabase
+    .from('courses')
+    .select('id, offer_label, offer_code, offer_ends_at')
+    .eq('status', 'active');
+  const facts = courseCardFacts();
+  const now = Date.now();
+  const cardMeta: Record<string, CourseListMeta> = {};
+  for (const course of courses) {
+    const offer = courseOfferFromRow(offerRows?.find((r) => r.id === course.id), now);
+    if (!facts[course.id] && !offer) continue;
+    cardMeta[course.id] = {
+      facts: facts[course.id],
+      offer: offer ? { text: offerBadgeText(offer), endsAt: offer.endsAt } : undefined,
+    };
+  }
+
   return (
     <>
       {courses.length > 0 && (
@@ -57,7 +78,7 @@ export default async function Courses() {
         />
       )}
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <CoursesPage />
+        <CoursesPage cardMeta={cardMeta} />
       </HydrationBoundary>
     </>
   );

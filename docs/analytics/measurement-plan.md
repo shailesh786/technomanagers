@@ -96,6 +96,7 @@ replays for the "why".
 | H21 | Course pages send people to checkout but the sale is lost on Topmate | `course_checkout_click` ÷ course page views, then compare to Topmate sales for the same week | The leak is off-site: test price, Topmate page copy, or own checkout | The leak is on our page: work on the pitch |
 | H22 | The coupon and countdown lift checkout clicks | `course_coupon_copied` → `course_checkout_click`; checkout click rate during offer vs after | Keep running timed offers | Drop the urgency widgets |
 | H23 | Courses with their own page beat cards that go straight to Topmate | `course_card_click` by `external` and what follows | Build pages for the remaining courses | Don't bother |
+| H34 | People use the category pills on /courses to find their course | `course_filter_click` ÷ /courses views, and the `course_card_click` that follows | Keep; tidy the categories in the admin | Remove the pills, the list is short enough |
 | H24 | Coaching and events pages get almost no action | `coaching_service_click` and `event_click` ÷ page views | Take them out of the main nav; fold into one page | Keep and promote the service that gets clicks |
 
 ### F. Homepage
@@ -190,6 +191,7 @@ UTM parameters, device, country.
 | `course_card_click` | A course card on `/courses` or "Related courses" | `course`, `external` |
 | `course_checkout_click` | An Enroll button that goes to Topmate | `placement`: `offer_bar`, `header_mobile`, `curriculum`, `sidebar`, `sticky_mobile`, `final_cta` |
 | `course_coupon_copied` | Coupon "Copy" pressed | `code` |
+| `course_filter_click` | A category pill on `/courses` | `category` (`all` for the reset pill) |
 | `coaching_service_click` | A coaching card (goes to Topmate) | `service` |
 | `event_click` | Register / Join on an event | `event`, `status` |
 | `hero_card_click` | A homepage hero card | `title`, `href`, `slot` |
