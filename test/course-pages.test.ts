@@ -4,7 +4,7 @@ import { AB_COMPANY_COUNT, AB_COURSE, COURSE_PAGES, DEFAULT_OFFER_LABEL, courseO
 import { timeLeft } from '@/hooks/useCountdown';
 import { spanningCards } from '@/components/courses/CurriculumGrid';
 import { ALL_COURSES, courseCategoryPills, coursesInCategory } from '@/lib/course-list';
-import { courseCardFacts, offerBadgeText } from '@/lib/course-pages';
+import { courseCardFacts } from '@/lib/course-pages';
 
 describe('course pages content', () => {
   it('has unique slugs and course ids, and related slugs that exist', () => {
@@ -329,16 +329,17 @@ describe('/courses listing', () => {
     expect(coursesInCategory(rows, 'Gone')).toHaveLength(5);
   });
 
-  it('gives every on-site course a fact line for its card, and words the offer badge with its last day', () => {
+  it('gives course cards a fact line with no rating and no lifetime access', () => {
     const facts = courseCardFacts();
     for (const p of COURSE_PAGES) {
-      expect(facts[p.courseId], p.slug).toBeTruthy();
-      expect(p.promo.proof.startsWith(facts[p.courseId]), p.slug).toBe(true);
-      expect(facts[p.courseId], p.slug).not.toMatch(/lifetime/i);
+      const line = facts[p.courseId];
+      if (line === undefined) continue;
+      expect(line.length, p.slug).toBeGreaterThan(0);
+      expect(p.promo.proof, p.slug).toContain(line);
+      expect(line, p.slug).not.toMatch(/lifetime|rated/i);
     }
     expect(facts[getCoursePage('ab-testing-interview-course')!.courseId]).toBe('26 lessons');
-    expect(offerBadgeText({ label: '25% off launch offer', code: 'ABTEST25', endsAt: '2027-01-10T18:29:00+00:00' })).toBe(
-      '25% off launch offer · till 10 Jan',
-    );
+    // The AI PM course's only fact is its rating, so its card shows no line.
+    expect(facts[getCoursePage('ai-product-management-course')!.courseId]).toBeUndefined();
   });
 });

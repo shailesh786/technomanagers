@@ -674,26 +674,22 @@ export function getCoursePage(slug: string): CoursePageContent | undefined {
   return COURSE_PAGES.find((p) => p.slug === slug);
 }
 
-/** "25% off launch offer · till 10 Jan" — the offer badge on a /courses card. */
-export function offerBadgeText(offer: CourseOffer): string {
-  return `${offer.label} · till ${offerEndDay(offer)}`;
-}
-
 /**
  * The short fact line on each on-site course's card on /courses, by
- * `courses.id` — the checkable line its promo card uses, without the
- * "lifetime access" part (owner, Dec 2026: not on the listing cards).
+ * `courses.id` — the checkable line its promo card uses, without the rating
+ * or the "lifetime access" part (owner, Dec 2026: neither goes on the listing
+ * cards, and nor does an offer tag). A course left with nothing gets no line.
  */
 export function courseCardFacts(): Record<string, string> {
-  return Object.fromEntries(
-    COURSE_PAGES.map((p) => [
-      p.courseId,
-      p.promo.proof
-        .split(' · ')
-        .filter((part) => !/lifetime access/i.test(part))
-        .join(' · '),
-    ]),
-  );
+  const facts: Record<string, string> = {};
+  for (const p of COURSE_PAGES) {
+    const line = p.promo.proof
+      .split(' · ')
+      .filter((part) => !/lifetime access|^rated\b/i.test(part.trim()))
+      .join(' · ');
+    if (line) facts[p.courseId] = line;
+  }
+  return facts;
 }
 
 /** "Rated 4.9 · 53 learners enrolled" — the enroll card / sticky bar line. */

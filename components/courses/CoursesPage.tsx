@@ -11,7 +11,7 @@
  * - All logic, JSX, and visual design UNCHANGED.
  */
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCourses } from '@/hooks/useCourses';
@@ -22,17 +22,13 @@ import { track } from '@/lib/analytics';
 import { ALL_COURSES, courseCategoryPills, coursesInCategory, type CourseListMeta } from '@/lib/course-list';
 
 interface CoursesPageProps {
-  /** Per-course card extras from the server (facts line, live offer), by course id. */
+  /** Per-course card extras from the server (facts line), by course id. */
   cardMeta?: Record<string, CourseListMeta>;
 }
 
 export default function CoursesPage({ cardMeta = {} }: CoursesPageProps) {
   const { data: courses, isLoading } = useCourses();
   const [category, setCategory] = useState(ALL_COURSES);
-  // The page is ISR, so the server's idea of "now" can be minutes old: an
-  // offer badge is dropped in the browser once its end time has passed.
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => setNow(Date.now()), []);
 
   const pills = courseCategoryPills(courses ?? []);
   const visible = coursesInCategory(courses ?? [], category);
@@ -92,17 +88,9 @@ export default function CoursesPage({ cardMeta = {} }: CoursesPageProps) {
             </div>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visible.map((course) => {
-              const meta = cardMeta[course.id];
-              const offerLive = meta?.offer && (now === null || Date.parse(meta.offer.endsAt) > now);
-              return (
-                <CourseCard
-                  key={course.id}
-                  course={course}
-                  meta={meta && { facts: meta.facts, offer: offerLive ? meta.offer?.text : undefined }}
-                />
-              );
-            })}
+            {visible.map((course) => (
+              <CourseCard key={course.id} course={course} meta={cardMeta[course.id]} />
+            ))}
           </div>
         </>
       )}
