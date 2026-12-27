@@ -41,6 +41,4 @@ export function coursesInCategory<T extends Pick<Course, 'category'>>(courses: r
 export interface CourseListMeta {
   /** Short checkable line under the description. */
   facts?: string;
-  /** Live offer for the thumbnail badge; hidden in the browser once `endsAt` passes. */
-  offer?: { text: string; endsAt: string };
 }

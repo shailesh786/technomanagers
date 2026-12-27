@@ -16,7 +16,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Tag } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { courseHref } from '@/lib/course-links';
 import type { Course } from '@/types';
@@ -26,8 +26,6 @@ import { trackAttrs } from '@/lib/analytics';
 export interface CourseCardMeta {
   /** Short checkable line, e.g. "26 lessons". */
   facts?: string;
-  /** Live offer shown on the thumbnail, e.g. "25% off launch offer · till 10 Jan". */
-  offer?: string;
 }
 
 interface CourseCardProps {
@@ -53,12 +51,6 @@ export default function CourseCard({ course, meta }: CourseCardProps) {
           />
         ) : (
           <BookOpen className="h-12 w-12 text-primary-foreground/80" />
-        )}
-        {meta?.offer && (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-background px-2.5 py-1 font-heading text-xs font-semibold text-primary shadow-md">
-            <Tag className="h-3 w-3" aria-hidden />
-            {meta.offer}
-          </span>
         )}
       </div>
 

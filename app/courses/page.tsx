@@ -7,7 +7,7 @@ import { QueryClient, HydrationBoundary, dehydrate } from '@tanstack/react-query
 import type { Metadata } from 'next';
 import CoursesPage from '@/components/courses/CoursesPage';
 import { createSupabasePublicClient } from '@/lib/supabase/public';
-import { courseCardFacts, courseOfferFromRow, offerBadgeText } from '@/lib/course-pages';
+import { courseCardFacts } from '@/lib/course-pages';
 import type { CourseListMeta } from '@/lib/course-list';
 import { coursesJsonLd } from '@/lib/marketing-jsonld';
 import { serializeJsonLd } from '@/lib/question-seo';
@@ -51,22 +51,11 @@ export default async function Courses() {
   });
 
   // Card extras, kept out of the ['courses'] rows so that query stays the
-  // same shape as useCourses(). Offers are read on their own: if that read
-  // fails the cards simply show no offer badge.
-  const { data: offerRows } = await supabase
-    .from('courses')
-    .select('id, offer_label, offer_code, offer_ends_at')
-    .eq('status', 'active');
+  // same shape as useCourses().
   const facts = courseCardFacts();
-  const now = Date.now();
   const cardMeta: Record<string, CourseListMeta> = {};
   for (const course of courses) {
-    const offer = courseOfferFromRow(offerRows?.find((r) => r.id === course.id), now);
-    if (!facts[course.id] && !offer) continue;
-    cardMeta[course.id] = {
-      facts: facts[course.id],
-      offer: offer ? { text: offerBadgeText(offer), endsAt: offer.endsAt } : undefined,
-    };
+    if (facts[course.id]) cardMeta[course.id] = { facts: facts[course.id] };
   }
 
   return (
