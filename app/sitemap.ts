@@ -24,9 +24,9 @@ const BASE_URL = /^https?:\/\//i.test(_raw) ? _raw : `https://${_raw}`;
 // regeneration, which teaches them to distrust our lastmod entirely.
 const ROUTE_LASTMOD = {
   '/coaching': '2026-08-01T00:00:00+05:30',
-  '/courses': '2026-11-07T00:00:00+05:30',
+  '/courses': '2026-12-27T00:00:00+05:30',
   // One date for every /courses/[slug] page — bump when their copy changes.
-  '/courses/[slug]': '2026-11-07T00:00:00+05:30',
+  '/courses/[slug]': '2026-12-27T00:00:00+05:30',
   '/cohort': '2026-11-07T00:00:00+05:30',
   '/events': '2026-08-01T00:00:00+05:30',
   '/privacy': '2026-07-01T00:00:00+05:30',

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { COURSE_PAGE_IDS, courseHref, coursePageSlug } from '@/lib/course-links';
-import { COURSE_PAGES, DEFAULT_OFFER_LABEL, courseOfferFromRow, coursePromoFor, getCoursePage, questionCoursePromo, offerEndDay, offerShareLine, proofLine } from '@/lib/course-pages';
+import { COURSE_PAGE_IDS, checkoutUrlWithCoupon, courseHref, coursePageSlug } from '@/lib/course-links';
+import { AB_COMPANY_COUNT, AB_COURSE, COURSE_PAGES, DEFAULT_OFFER_LABEL, courseOfferFromRow, coursePromoFor, getCoursePage, questionCoursePromo, offerEndDay, offerShareLine, proofLine } from '@/lib/course-pages';
 import { timeLeft } from '@/hooks/useCountdown';
+import { spanningCards } from '@/components/courses/CurriculumGrid';
 
 describe('course pages content', () => {
   it('has unique slugs and course ids, and related slugs that exist', () => {
@@ -217,5 +218,81 @@ describe('questionCoursePromo', () => {
   it('skips courses that are not active', () => {
     expect(questionCoursePromo(q({ company: ['Google'] }), [MASTERY])?.title).toBe(MASTERY.title);
     expect(questionCoursePromo(q({ category: ['Guesstimates'] }), [])).toBeNull();
+  });
+});
+
+describe('A/B Testing Interview Course page', () => {
+  const page = getCoursePage('ab-testing-interview-course')!;
+  const text = JSON.stringify(page);
+
+  it('adds its module lesson counts up to the course total everywhere it is stated', () => {
+    const total = AB_COURSE.modules.reduce((n, m) => n + m.lessons, 0);
+    expect(total).toBe(26);
+    expect(page.modules.map((m) => m.lessons)).toEqual(AB_COURSE.modules.map((m) => m.lessons));
+    for (const line of [page.metaDescription, page.headline, page.modulesSummary, page.ctaSub, page.facts[0].value, page.includes[0].text]) {
+      expect(line).toContain(`${total} `);
+    }
+  });
+
+  it('leads with case studies at top companies, and the "20+ companies" claim is true', () => {
+    expect(AB_COMPANY_COUNT).toBeGreaterThanOrEqual(20);
+    expect(page.modules.map((m) => m.caseStudies)).toEqual(AB_COURSE.modules.map((m) => [...m.companies]));
+    expect(page.facts.map((f) => f.label)).toContain('Case studies');
+    for (const line of [page.metaDescription, page.headline, page.includes[1].text]) expect(line).toMatch(/case studies/i);
+    // Every company named in running copy is one a case study is really set at.
+    const companies = new Set(AB_COURSE.modules.flatMap((m) => [...m.companies]));
+    for (const name of ['Google', 'Amazon', 'Netflix', 'Uber', 'Airbnb', 'YouTube', 'WhatsApp', 'LinkedIn', 'Spotify', 'Swiggy', 'Duolingo', 'DoorDash']) {
+      expect(companies.has(name), name).toBe(true);
+    }
+  });
+
+  it('never states a running time, a count of mock interviews, or that a company asked a question', () => {
+    expect(text).not.toMatch(/\bhours?\b|\bminutes\b/i);
+    expect(text).not.toMatch(/\b(\d+|three|four) (full |mock |complete )+interviews/i);
+    expect(text).not.toMatch(/asked (at|by|in)|questions from (Google|Amazon|Netflix|YouTube)/i);
+    // One interview = one question: "20+", never a bigger count.
+    expect(text).not.toMatch(/\b(2[5-9]|[3-9]\d)\+? (real )?(interview )?questions/i);
+  });
+
+  it('speaks to analytics and data science candidates as well as product managers', () => {
+    for (const line of [page.metaDescription, page.headline, page.about[0], page.forWho.join(' ')]) {
+      expect(line).toMatch(/analyst/i);
+    }
+    expect(page.faqs.some((f) => /analytics and data science/i.test(f.q))).toBe(true);
+  });
+
+  it('makes no claim the course cannot back: no rating, reviews or certificate yet', () => {
+    expect(page.proof.rating).toBeNull();
+    expect(page.proof.enrolled).toBeNull();
+    expect(page.reviews).toEqual([]);
+    expect(text).not.toMatch(/certificate/i);
+  });
+
+  it('checks out on the Topmate service the coupon was created for', () => {
+    expect(checkoutUrlWithCoupon(page.checkoutUrl!, 'ABTEST25')).toBe(
+      'https://topmate.io/technomanagers/2459579/pay?coupon_code=ABTEST25',
+    );
+  });
+
+  it('is the course shown on Analytical questions, unless the question is also an AI one', () => {
+    expect(coursePromoFor(['Analytical'])).toMatchObject({
+      href: '/courses/ab-testing-interview-course',
+      title: 'A/B Testing Interview Course',
+    });
+    expect(coursePromoFor(['Analytical', 'Artificial Intelligence'])?.href).toBe('/courses/ai-product-management-course');
+  });
+});
+
+describe('curriculum grid layout', () => {
+  const m = (highlight = false) => ({ title: 't', summary: 's', tags: [], highlight });
+
+  it('spans the highlight when it starts a row and the card left alone after it', () => {
+    // 4 modules, highlight third: [1][2] / [3 spans] / [4 spans] — no lone half-width card.
+    expect(spanningCards([m(), m(), m(true), m()])).toEqual([false, false, true, true]);
+  });
+
+  it('leaves full rows alone', () => {
+    expect(spanningCards([m(), m(true), m(), m()])).toEqual([false, false, false, false]);
+    expect(spanningCards([m(), m(), m()])).toEqual([false, false, true]);
   });
 });

@@ -11,13 +11,18 @@ import { cn } from '@/lib/utils';
 import type { CourseModule } from '@/lib/course-pages';
 
 /**
- * A card spans both columns when it would otherwise sit alone on its row —
- * the highlight when it starts a row, or an odd last card — so the grid
- * never ends with a gap beside a lone card.
+ * Which cards span both columns: one that would otherwise sit alone on its
+ * row — the highlight when it starts a row, or a last card left on its own —
+ * so the grid never ends with a gap beside a lone card. Walks the cards in
+ * order because a spanning card shifts where the ones after it start.
  */
-function spansRow(modules: CourseModule[], i: number): boolean {
-  if (i % 2 !== 0) return false;
-  return Boolean(modules[i].highlight) || i === modules.length - 1;
+export function spanningCards(modules: CourseModule[]): boolean[] {
+  let column = 0;
+  return modules.map((m, i) => {
+    const spans = column === 0 && (Boolean(m.highlight) || i === modules.length - 1);
+    column = spans ? 0 : (column + 1) % 2;
+    return spans;
+  });
 }
 
 // The lock icon already says "unlocked when you enroll", so the label is
@@ -28,6 +33,7 @@ function lockLabel(m: CourseModule): string {
 }
 
 export default function CurriculumGrid({ modules, unit }: { modules: CourseModule[]; unit: string }) {
+  const spans = spanningCards(modules);
   return (
     <ol className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2">
       {modules.map((m, i) => {
@@ -38,7 +44,7 @@ export default function CurriculumGrid({ modules, unit }: { modules: CourseModul
             className={cn(
               'grid content-start gap-3 rounded-xl border p-5 shadow-sm transition-shadow duration-200 hover:shadow-md',
               featured ? 'border-transparent bg-gradient-brand text-primary-foreground' : 'bg-background',
-              spansRow(modules, i) && 'min-[640px]:col-span-2',
+              spans[i] && 'min-[640px]:col-span-2',
             )}
           >
             <div className="flex items-start gap-3">
@@ -70,7 +76,13 @@ export default function CurriculumGrid({ modules, unit }: { modules: CourseModul
                 {m.caseStudies.map((c) => (
                   <span
                     key={c}
-                    className="inline-flex items-center gap-1 rounded-md border border-secondary/30 bg-secondary/10 px-2 py-0.5 text-xs font-semibold text-secondary"
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold',
+                      // On the gradient card the usual blue chip would be blue on blue.
+                      featured
+                        ? 'border-primary-foreground/30 bg-primary-foreground/15 text-primary-foreground'
+                        : 'border-secondary/30 bg-secondary/10 text-secondary',
+                    )}
                   >
                     <Briefcase className="h-3 w-3" aria-hidden />
                     {c}

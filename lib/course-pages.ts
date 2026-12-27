@@ -16,7 +16,7 @@
  */
 
 import type { LucideIcon } from 'lucide-react';
-import { BookOpen, Calendar, Clock, MessageCircle, Shield, Users, Video } from 'lucide-react';
+import { BookOpen, Calendar, Clock, FileSpreadsheet, MessageCircle, Shield, Users, Video } from 'lucide-react';
 import { COURSE_PAGE_IDS } from '@/lib/course-links';
 import { INSTRUCTOR_NAME, INSTRUCTOR_PORTRAIT_URL, INSTRUCTOR_YOUTUBE_URL } from '@/components/cohort/InstructorCard';
 import type { Course, Question } from '@/types';
@@ -240,6 +240,40 @@ const PGM_GUIDES_SENTENCE = (() => {
 })();
 const PGM_TOTALS = `${PGM_COURSE.lessons} lessons · ~${PGM_COURSE.hours} hours`;
 
+/**
+ * A/B Testing Interview Course facts, as on Topmate (service 2459579). Every
+ * count on its page is built from here — change a number once.
+ *
+ * Wording rules for this course (owner, Dec 2026):
+ * - One interview = one question, so say "20+ interview questions", never a
+ *   bigger count, and never count the mock interviews separately ("4 full
+ *   interviews" read as "only 4 questions").
+ * - Each lesson is a case study *set at* a company — never say a company
+ *   asked the question.
+ * - No running time anywhere on the page.
+ */
+export const AB_COURSE = {
+  questions: '20+',
+  /** One entry per module, in order: its lesson count and the companies its case studies are set at. */
+  modules: [
+    { lessons: 7, companies: ['Swiggy', 'WhatsApp', 'YouTube', 'Uber', 'Google', 'Spotify'] },
+    { lessons: 7, companies: ['Nike', 'Lyft', 'Strava', 'Zoom', 'Starbucks', 'LinkedIn', 'IKEA'] },
+    { lessons: 10, companies: ['Amazon', 'Duolingo', 'Airbnb', 'Etsy', 'Slack', 'Canva', 'YouTube', 'Google', 'Netflix'] },
+    { lessons: 2, companies: ['DoorDash'] },
+  ],
+  /** Lessons that are not in the free YouTube playlist (members-only there). */
+  notOnYouTube: 17,
+} as const;
+
+const AB_LESSONS = AB_COURSE.modules.reduce((n, m) => n + m.lessons, 0);
+const AB_MODULES = AB_COURSE.modules.length;
+/** Distinct companies across all case studies (21). */
+export const AB_COMPANY_COUNT = new Set(AB_COURSE.modules.flatMap((m) => m.companies)).size;
+/** "20+" — the company count rounded down to a ten, so one more lesson never makes it wrong. */
+const AB_COMPANIES_LABEL = `${Math.floor(AB_COMPANY_COUNT / 10) * 10}+`;
+/** The names used in running copy; the rest are "and more". */
+const AB_TOP_COMPANIES = 'Google, Amazon, Netflix and Uber';
+
 const ALL_COURSE_PAGES: readonly CoursePageContent[] = [
   {
     slug: 'ai-product-management-course',
@@ -336,7 +370,7 @@ const ALL_COURSE_PAGES: readonly CoursePageContent[] = [
       { q: 'How long do I have access?', a: 'Lifetime access.' },
       PAY_FAQ,
     ],
-    relatedSlugs: ['ai-program-management-course'],
+    relatedSlugs: ['ai-program-management-course', 'ab-testing-interview-course'],
     ctaTitle: 'Build and Ship AI Products',
     ctaSub: '48+ videos, 25+ case studies and AI PM interview prep.',
   },
@@ -513,6 +547,122 @@ const ALL_COURSE_PAGES: readonly CoursePageContent[] = [
     ctaTitle: 'Become an AI Program Manager',
     ctaSub: `${PGM_COURSE.lessons} lessons, about ${PGM_COURSE.hours} hours, ${PGM_GUIDES_COUNT} company TPM guides and a certificate.`,
   },
+  {
+    slug: 'ab-testing-interview-course',
+    courseId: COURSE_PAGE_IDS['ab-testing-interview-course'],
+    checkoutUrl: 'https://topmate.io/technomanagers/2459579/pay',
+    seoTitle: 'A/B Testing Course 2027: Interview Questions & Case Studies',
+    metaDescription: `A/B testing course for product managers and analysts: ${AB_LESSONS} lessons, ${AB_COURSE.questions} interview questions and case studies set at ${AB_TOP_COMPANIES}.`,
+    breadcrumb: 'A/B Testing Interviews',
+    category: 'Product & Analytics',
+    badge: 'Interview Prep',
+    titleBefore: '',
+    titleLead: 'A/B Testing',
+    titleRest: ' Interview Course',
+    headline: `Master A/B testing for product manager, product analyst and data science interviews. ${AB_LESSONS} lessons teach sample size, p-values, metrics and experiment design through case studies set at ${AB_TOP_COMPANIES}, plus ${AB_COMPANY_COUNT - 4} more top companies.`,
+    proof: { rating: null, ratingCount: null, ratingLabel: 'ratings', enrolled: null, enrolledLabel: 'learners enrolled' },
+    facts: [
+      { label: 'Lessons', value: `${AB_LESSONS} videos` },
+      { label: 'Case studies', value: `${AB_COMPANIES_LABEL} top companies` },
+      { label: 'Interview questions', value: AB_COURSE.questions },
+      { label: 'Access', value: 'Lifetime' },
+    ],
+    includes: [
+      { icon: Video, text: `${AB_LESSONS} video lessons in ${AB_MODULES} modules` },
+      { icon: BookOpen, text: `Case studies set at ${AB_COMPANIES_LABEL} top companies: ${AB_TOP_COMPANIES} and more` },
+      { icon: MessageCircle, text: `${AB_COURSE.questions} A/B testing interview questions with answers` },
+      { icon: FileSpreadsheet, text: 'Practice files: dataset, spreadsheet with answers and Python notebook' },
+      { icon: Clock, text: 'Lifetime access' },
+    ],
+    about: [
+      'A/B testing questions come up in almost every product manager, product analyst, data analyst and data science interview, and most candidates answer them with the same weak lines. This A/B testing course teaches you to answer them the way a strong candidate does: from first principles, with the statistics explained in plain language.',
+      `Every lesson is a case study set at a top company, such as ${AB_TOP_COMPANIES}, Airbnb or Swiggy, and asks the interview question. You pause and answer it yourself. Then you see the answer most candidates give, why it falls short, and the strong answer with the follow-up questions interviewers ask next.`,
+      'You start with the foundations of experimentation: hypothesis, p-value, statistical significance, sample size and power. You then move to advanced experiment design, A/B testing interview questions with answers, and hands-on analysis of an experiment in a spreadsheet and in Python.',
+    ],
+    outcomes: [
+      { title: 'A/B Testing and Statistics From First Principles', desc: 'What an A/B test is, p-values, statistical significance, sample size and statistical power, built step by step with no statistics background needed.' },
+      { title: 'Choose Success Metrics and Guardrail Metrics', desc: 'Pick the primary metric, set guardrail metrics and judge whether a win is big enough to matter.' },
+      { title: 'Design an Experiment That Holds Up', desc: 'Who to split, A/A tests, sample ratio mismatch and the 10 A/B testing mistakes that make a result wrong.' },
+      { title: 'Run Advanced Experiments', desc: 'Network effects and switchback tests, CUPED, sequential testing, AI features, pricing tests and long-term impact.' },
+      { title: 'Answer Any A/B Testing Interview Question', desc: 'A 7-step framework for product manager, product analyst and data science interviews, from the hypothesis to the launch decision.' },
+      { title: 'Make the Ship, Kill or Iterate Decision', desc: 'Read mixed results, a guardrail that went down or a flat test, and defend your decision.' },
+      { title: 'Analyse an A/B Test in a Spreadsheet and in Python', desc: 'Work through a practice experiment yourself, with the dataset, an answer sheet and the finished notebook.' },
+    ],
+    modulesSummary: `${AB_MODULES} modules · ${AB_LESSONS} lessons · case studies set at ${AB_COMPANIES_LABEL} companies`,
+    moduleUnit: 'Module',
+    modules: [
+      {
+        title: 'A/B Testing Foundations',
+        summary: 'What an A/B test is, p-values and statistical significance, sample size, statistical power, choosing metrics and guardrails, designing a test, and the 10 most common A/B testing mistakes.',
+        tags: ['P-value', 'Statistical significance', 'Sample size', 'Statistical power', 'Guardrail metrics', 'A/A tests', 'SRM'],
+        caseStudies: [...AB_COURSE.modules[0].companies],
+        lessons: AB_COURSE.modules[0].lessons,
+      },
+      {
+        title: 'Advanced A/B Testing and Experimentation',
+        summary: 'Mixed results, network effects and switchback tests, CUPED and sequential testing, testing AI features, prices and discounts, long-term impact and holdouts, and what to do when something launched without a test.',
+        tags: ['Network effects', 'Switchback tests', 'CUPED', 'Sequential testing', 'Bayesian A/B testing', 'AI evals', 'Holdouts'],
+        caseStudies: [...AB_COURSE.modules[1].companies],
+        lessons: AB_COURSE.modules[1].lessons,
+      },
+      {
+        title: 'A/B Testing Interview Questions',
+        summary: 'A 7-step framework for any A/B testing interview question, then interview questions with answers by topic and complete mock interviews, each one a case study set at a top company.',
+        tags: ['7-step framework', 'Practical significance', 'Peeking', 'Novelty effect', 'Simpson’s paradox', 'Ship or kill', 'Mock interviews'],
+        caseStudies: [...AB_COURSE.modules[2].companies],
+        lessons: AB_COURSE.modules[2].lessons,
+        highlight: true,
+      },
+      {
+        title: 'Hands-on A/B Test Analysis',
+        summary: 'Analyse a practice experiment in a spreadsheet and then in Python, with the data file, answer sheet and finished notebook.',
+        tags: ['Spreadsheet analysis', 'Python', 'Practice dataset'],
+        caseStudies: [...AB_COURSE.modules[3].companies],
+        lessons: AB_COURSE.modules[3].lessons,
+      },
+    ],
+    forWho: [
+      'Product managers preparing for interviews where A/B testing comes up',
+      'Product analysts, data analysts and business analysts preparing for analytics interviews',
+      'Data scientists facing experimentation rounds',
+      'PMs and analysts who run experiments at work and want to read the results correctly',
+      'Anyone new to statistics: every idea is built from first principles',
+    ],
+    notFor: [
+      'Anyone wanting a full statistics or data science course',
+      'Engineers who want to build an experimentation platform',
+      'People who want live, mentored teaching',
+    ],
+    // No buyers yet (Dec 2026). Add real Topmate reviews here as they come in — never invented ones.
+    reviews: [],
+    instructor: SHAILESH_SHARMA,
+    // Shown on "Analytical" question pages and that hub — the internal links
+    // this page ranks on. AI-tagged questions keep the AI PM course (PROMO_ORDER).
+    promo: {
+      pitch: `Answer A/B testing interview questions from first principles, with case studies set at ${AB_TOP_COMPANIES}.`,
+      proof: `${AB_LESSONS} lessons · lifetime access`,
+      promoCategories: ['Analytical'],
+    },
+    questionCategory: 'Analytical',
+    faqs: [
+      { q: 'What is A/B testing?', a: 'An A/B test shows two versions of a product to two random groups of users at the same time and compares a metric between them, so you can tell whether the change caused the difference.' },
+      { q: 'Who is this A/B testing course for?', a: 'Product managers, product analysts, data analysts, business analysts and data scientists, and anyone preparing for interviews where experiments come up.' },
+      { q: 'Is this course useful for analytics and data science interviews?', a: 'Yes. It covers what analytics and data science interviews test: hypothesis, p-value and statistical significance, sample size and power, sample ratio mismatch, CUPED, sequential testing and network effects, plus a hands-on analysis in a spreadsheet and in Python.' },
+      { q: 'Do I need a statistics background?', a: 'No. Every idea, from p-values to statistical power, is built from first principles on a real product.' },
+      { q: 'Which A/B testing interview questions does it cover?', a: `More than 20 A/B testing interview questions with answers, each set at a real company: sample size and power, primary and guardrail metrics, peeking, sample ratio mismatch, novelty effects, Simpson’s paradox, network effects, price tests and ship-or-kill decisions.` },
+      { q: 'How do I answer an A/B testing interview question?', a: 'Start with the goal of the change, state a hypothesis, choose a primary metric and guardrail metrics, decide who goes into the test, work out the sample size and duration, check the test is valid while it runs, and then make the launch decision. The course teaches this as a 7-step framework and applies it to full interview questions.' },
+      { q: 'Which companies are the case studies set at?', a: `${AB_COMPANY_COUNT} companies, including ${AB_TOP_COMPANIES}, Airbnb, YouTube, WhatsApp, LinkedIn, Spotify, Swiggy, Duolingo and DoorDash. Each lesson uses one company’s product to teach one idea or answer one interview question.` },
+      { q: 'How does each lesson work?', a: 'Each lesson is a case study that asks an interview question. You pause and answer it yourself, then see the answer most candidates give, why it falls short, and the strong answer with the follow-up questions interviewers ask next.' },
+      { q: 'How is this different from the free YouTube playlist?', a: `The free YouTube playlist covers the foundations. The course has all ${AB_LESSONS} lessons in order, and ${AB_COURSE.notOnYouTube} of them are not in the free playlist: the advanced experiments module, the interview question lessons, mock interviews and the hands-on practice with its files.` },
+      { q: 'Is there hands-on practice?', a: 'Yes. The last module analyses a practice experiment in a spreadsheet and then in Python. You get the dataset, the practice and answer workbooks and the finished notebook.' },
+      { q: 'Is this A/B testing course online and self-paced?', a: `Yes. It is an online, self-paced course: ${AB_LESSONS} video lessons in ${AB_MODULES} modules that you can watch anytime, with lifetime access.` },
+      { q: 'How long do I have access?', a: 'Lifetime access.' },
+      PAY_FAQ,
+    ],
+    relatedSlugs: ['ai-product-management-course'],
+    ctaTitle: 'Crack Your A/B Testing Interview',
+    ctaSub: `${AB_LESSONS} lessons, ${AB_COURSE.questions} interview questions and case studies set at ${AB_COMPANIES_LABEL} top companies.`,
+  },
 ];
 
 /** The published pages — those listed in lib/course-links.ts. Drafts stay out of routes, sitemap and links. */
@@ -549,7 +699,9 @@ export interface CoursePromo {
 
 // Most specific first: a question tagged both "Program Management" and
 // "Artificial Intelligence" is a program-management question.
-const PROMO_ORDER = ['ai-program-management-course', 'ai-product-management-course'];
+// The A/B testing course comes last, so an AI question also tagged
+// "Analytical" keeps the AI Product Management course.
+const PROMO_ORDER = ['ai-program-management-course', 'ai-product-management-course', 'ab-testing-interview-course'];
 
 /** The published course to promote for a question's (or hub's) categories, or null. */
 export function coursePromoFor(categories: readonly string[] | null | undefined): CoursePromo | null {
