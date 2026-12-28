@@ -3,22 +3,23 @@
 /**
  * components/questions/QuestionCard.tsx  —  Client Component ✅
  *
- * Needs 'use client': useRouter() (navigation on click) and onClick event
- * handlers (upvote, save, card click). Opening a question is never gated:
- * the sign-in gate sits on the full answer (SampleAnswer).
+ * Needs 'use client': onClick event handlers (upvote, save). Opening a
+ * question is never gated: the sign-in gate sits on the full answer
+ * (SampleAnswer).
+ *
+ * The body is a next/link with `prefetch`, so a question is loaded while its
+ * card is on screen and the click only has to show it. A plain <a> with
+ * router.push() starts loading at the click, which readers feel as lag.
  *
  * Changes from src/components/questions/QuestionCard.tsx:
  * - Added 'use client' directive
- * - `import { useNavigate } from 'react-router-dom'`
- *   → `import { useRouter } from 'next/navigation'`
- * - `const navigate = useNavigate()` → `const router = useRouter()`
- * - `navigate('/questions/id')` → `router.push('/questions/id')`
+ * - `useNavigate()` + `navigate('/questions/id')` → `<Link href>`
  * - `@/components/ui/badge` → `@/components/ui/badge` ✅
  * - `@/types` → `@/types` ✅
  * - All visual design UNCHANGED.
  */
 
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { ThumbsUp, Bookmark, BookmarkCheck, MessageCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -48,20 +49,10 @@ export default function QuestionCard({
   onToggleSave,
   linkAttrs,
 }: QuestionCardProps) {
-  const router = useRouter();
-
-  const handleClick = (e: React.MouseEvent) => {
-    // Let the browser handle modified/middle clicks (new tab, etc.) — a plain
-    // left click becomes a client-side navigation.
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    router.push(`/questions/${question.id}`);
-  };
-
   return (
     <div className="group relative rounded-xl border bg-background p-5 shadow-sm hover:shadow-md transition-all duration-200">
       {/* Clickable body — everything above the footer navigates to the question */}
-      <a href={`/questions/${question.id}`} onClick={handleClick} className="block cursor-pointer" {...linkAttrs}>
+      <Link href={`/questions/${question.id}`} prefetch className="block cursor-pointer" {...linkAttrs}>
         {/* Company badges */}
         <div className="flex flex-wrap gap-1.5 mb-3">
           {question.company?.map((c) => (
@@ -89,7 +80,7 @@ export default function QuestionCard({
             </span>
           ))}
         </div>
-      </a>
+      </Link>
 
       {/* Stats row */}
       <div className="flex items-center gap-4 mt-4 pt-3 border-t">

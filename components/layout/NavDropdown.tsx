@@ -3,24 +3,19 @@
 
 import { useState, useRef, useCallback, useEffect } from 'react';
 import Link from 'next/link';
-import { hubHref } from '@/lib/hubs';
+import { hubHref, type NavHubs } from '@/lib/hubs';
 import { ChevronDown, ArrowRight, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { courseHref } from '@/lib/course-links';
 import type { Course } from '@/types';
 
-/**
- * Hub names for the Questions menus, fetched server-side in app/layout.tsx
- * (getHubTaxonomy) and passed down as props. The panels render in the server
- * HTML (CSS-hidden until hover/tap) so every page carries crawlable hub
- * links — previously the panels mounted only on open and their data hooks
+/*
+ * NavHubs (the hub names in the Questions menus) is fetched server-side in
+ * app/layout.tsx (getNavHubs) and passed down as props. The panels render in
+ * the server HTML (CSS-hidden until hover/tap) so every page carries crawlable
+ * hub links — previously the panels mounted only on open and their data hooks
  * were gated on `enabled: open`, leaving ZERO hub links in any page's HTML.
  */
-export interface NavHubs {
-  roles: string[];
-  categories: string[];
-  companies: string[];
-}
 
 function useHoverDropdown(delay = 100) {
   const [open, setOpen] = useState(false);
