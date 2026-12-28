@@ -17,7 +17,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { QuestionsDropdown, CoursesDropdown, MobileQuestionsMenu, MobileCoursesMenu, type NavHubs } from '@/components/layout/NavDropdown';
+import { QuestionsDropdown, CoursesDropdown, MobileQuestionsMenu, MobileCoursesMenu } from '@/components/layout/NavDropdown';
+import type { NavHubs } from '@/lib/hubs';
 import Image from 'next/image';
 import type { Course } from '@/types';
 

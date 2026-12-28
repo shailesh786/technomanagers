@@ -223,6 +223,12 @@ const getDefaultQuestions = unstable_cache(
 
 Admin mutations call `/api/revalidate/hero` or `/api/revalidate/questions` after writes. These route handlers call `revalidateTag(...)` to flush the ISR and `unstable_cache` caches immediately.
 
+A flushed page makes its next visitor wait for a full render (~0.8 s, against ~0.1 s cached: the database is in Tokyo, the functions in Mumbai), so flush as little as possible. `/api/revalidate/questions` takes `{ id }` and leaves the other question pages cached; without an id it flushes them all. Any `unstable_cache` tag read in `app/layout.tsx` belongs to every page, so never read data tagged `'questions'` there — the navbar uses `getNavHubs()` (tag `nav-hubs`), flushed only when a menu link appears or vanishes.
+
+### Question links are prefetched
+
+Links to a question use `<Link prefetch>` (`QuestionCard`, `QuestionPager`), so the page is loaded before the click. Do not go back to `<a>` + `router.push()`: it starts loading at the click.
+
 ---
 
 ## Tech Stack
@@ -327,7 +333,7 @@ NEXT_PUBLIC_LEADS_SHEET_URL=    # "Google Sheet" button in Admin → Leads
 | `docs/integrations/cohort-applications-setup.md` | One-time setup: migration, Resend + GoDaddy DNS, Apps Script, Vercel env vars |
 | `app/auth/callback/route.ts` | OAuth PKCE exchange — sets session cookie |
 | `app/api/revalidate/hero/route.ts` | Admin-gated POST → `revalidateTag('hero')` |
-| `app/api/revalidate/questions/route.ts` | Admin-gated POST → `revalidateTag('questions')` |
+| `app/api/revalidate/questions/route.ts` | Admin-gated POST `{ id, unpublished }` → `revalidateTag('questions')` + the edited question's page; all question pages only on unpublish or without an id |
 | `app/api/revalidate/cohort/route.ts` | Admin-gated POST → `revalidateTag('cohort-testimonials')` |
 | `lib/supabase/server.ts` | Server Supabase client (cookies, for auth-gated RSC) |
 | `lib/supabase/client.ts` | Browser Supabase singleton |

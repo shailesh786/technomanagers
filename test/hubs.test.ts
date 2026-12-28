@@ -13,7 +13,9 @@ import {
   isIndexable,
   pickBrowseHubs,
   roleNoun,
+  sameNavLinks,
   slugify,
+  toNavHubs,
   type HubRef,
 } from '@/lib/hubs';
 import type { Question } from '@/types';
@@ -271,5 +273,26 @@ describe('hubJsonLd', () => {
     const many = Array.from({ length: HUB_LIST_CAP + 5 }, (_, i) => q(String(i)));
     const graph = hubJsonLd({ hub: hub({ count: many.length }), questions: many, siteUrl: SITE })['@graph'];
     expect((graph[0] as { mainEntity: { numberOfItems: number } }).mainEntity.numberOfItems).toBe(HUB_LIST_CAP);
+  });
+});
+
+describe('navbar hubs', () => {
+  const nav = { roles: ['PM'], categories: ['AI', 'Execution'], companies: ['Google'] };
+
+  it('lists every role, the 12 biggest categories and the 8 biggest companies', () => {
+    const rows = Array.from({ length: 15 }, (_, i) =>
+      Array.from({ length: 15 - i }, () => ({ role: `R${i}`, category: [`C${i}`], company: [`Co${i}`] })),
+    ).flat();
+    const hubs = toNavHubs(buildHubTaxonomy(rows));
+    expect(hubs.roles).toHaveLength(15);
+    expect(hubs.categories).toEqual(Array.from({ length: 12 }, (_, i) => `C${i}`));
+    expect(hubs.companies).toEqual(Array.from({ length: 8 }, (_, i) => `Co${i}`));
+  });
+
+  it('ignores order but notices a link that appeared, vanished or moved list', () => {
+    expect(sameNavLinks(nav, { ...nav, categories: ['Execution', 'AI'] })).toBe(true);
+    expect(sameNavLinks(nav, { ...nav, categories: ['AI'] })).toBe(false);
+    expect(sameNavLinks(nav, { ...nav, companies: ['Google', 'Meta'] })).toBe(false);
+    expect(sameNavLinks(nav, { ...nav, roles: ['AI'], categories: ['PM', 'Execution'] })).toBe(false);
   });
 });

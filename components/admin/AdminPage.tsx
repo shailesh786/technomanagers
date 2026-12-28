@@ -664,19 +664,27 @@ function QuestionForm({ question, onClose }: { question: Question | null; onClos
       if (question) {
         const { error } = await supabase.from('questions').update(payload).eq('id', question.id);
         if (error) throw error;
-      } else {
-        const { error } = await supabase.from('questions').insert(payload);
-        if (error) throw error;
+        return question.id;
       }
+      const { data, error } = await supabase.from('questions').insert(payload).select('id').single();
+      if (error) throw error;
+      return data.id;
     },
-    onSuccess: () => {
+    onSuccess: (id) => {
       queryClient.invalidateQueries({ queryKey: ['admin-questions'] });
       queryClient.invalidateQueries({ queryKey: ['questions'] });
       queryClient.invalidateQueries({ queryKey: ['roles', 'counts'] });
       queryClient.invalidateQueries({ queryKey: ['companies'] });
-      // Bust the ISR cache so the homepage reflects the change immediately
-      // instead of waiting up to 5 minutes for the revalidate window.
-      fetch('/api/revalidate/questions', { method: 'POST' }).catch(() => {});
+      // Bust the ISR cache so the change shows immediately instead of after
+      // the revalidate window. The id keeps every other question page cached.
+      fetch('/api/revalidate/questions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id,
+          unpublished: question?.status === 'published' && form.status !== 'published',
+        }),
+      }).catch(() => {});
       toast.success(question ? 'Question updated' : 'Question added');
       onClose();
     },

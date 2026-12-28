@@ -8,23 +8,42 @@ import { unstable_cache } from 'next/cache';
 import { createSupabasePublicClient } from '@/lib/supabase/public';
 import { pgArrayLiteral } from '@/lib/postgrest';
 import { QUESTION_LIST_SELECT, flattenCommentCount } from '@/lib/question-list-select';
-import { buildHubTaxonomy, HUB_LIST_CAP, type HubKind, type HubTaxonomy } from '@/lib/hubs';
+import {
+  buildHubTaxonomy,
+  HUB_LIST_CAP,
+  toNavHubs,
+  type HubKind,
+  type HubTaxonomy,
+  type NavHubs,
+} from '@/lib/hubs';
 import type { Question } from '@/types';
 
-export const getHubTaxonomy = unstable_cache(
-  async (): Promise<HubTaxonomy> => {
-    const supabase = createSupabasePublicClient();
-    const { data, error } = await supabase
-      .from('questions')
-      .select('company, category, role, updated_at')
-      .eq('status', 'published');
-    // Throw so unstable_cache does NOT cache the result — a swallowed DB blip
-    // would otherwise cache an empty taxonomy and 404 every hub URL for 300s.
-    if (error) throw error;
-    return buildHubTaxonomy(data ?? []);
-  },
-  ['question-hub-taxonomy'],
-  { revalidate: 300, tags: ['questions'] },
+/** Straight from the database, uncached. Pages want getHubTaxonomy(). */
+export async function loadHubTaxonomy(): Promise<HubTaxonomy> {
+  const supabase = createSupabasePublicClient();
+  const { data, error } = await supabase
+    .from('questions')
+    .select('company, category, role, updated_at')
+    .eq('status', 'published');
+  // Throw so unstable_cache does NOT cache the result — a swallowed DB blip
+  // would otherwise cache an empty taxonomy and 404 every hub URL for 300s.
+  if (error) throw error;
+  return buildHubTaxonomy(data ?? []);
+}
+
+export const getHubTaxonomy = unstable_cache(loadHubTaxonomy, ['question-hub-taxonomy'], {
+  revalidate: 300,
+  tags: ['questions'],
+});
+
+/** Flushing this tag empties every page's cache: the root layout reads it. */
+export const NAV_HUBS_TAG = 'nav-hubs';
+
+/** The navbar's hub names. Not tagged 'questions' — see app/layout.tsx. */
+export const getNavHubs = unstable_cache(
+  async (): Promise<NavHubs> => toNavHubs(await loadHubTaxonomy()),
+  ['nav-hubs'],
+  { revalidate: 300, tags: [NAV_HUBS_TAG] },
 );
 
 /** The hub's questions as list rows (same shape as the /questions cards), newest first. */

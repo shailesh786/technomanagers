@@ -39,6 +39,13 @@ export interface HubTaxonomy {
   role: HubRef[];
 }
 
+/** The hub names listed in the navbar's Questions menus. */
+export interface NavHubs {
+  roles: string[];
+  categories: string[];
+  companies: string[];
+}
+
 export function slugify(name: string): string {
   return name
     .toLowerCase()
@@ -103,6 +110,24 @@ export function buildHubTaxonomy(rows: TaggedRow[]): HubTaxonomy {
     category: toRefs('category', maps.category),
     role: toRefs('role', maps.role),
   };
+}
+
+/** The biggest hubs, by name, for the navbar menus. */
+export function toNavHubs(taxonomy: HubTaxonomy): NavHubs {
+  return {
+    roles: taxonomy.role.map(({ name }) => name),
+    categories: taxonomy.category.slice(0, 12).map(({ name }) => name),
+    companies: taxonomy.company.slice(0, 8).map(({ name }) => name),
+  };
+}
+
+/**
+ * Whether two menus link to the same hubs. Order is ignored: a reshuffle can
+ * wait for the normal refresh, a link that appeared or vanished cannot.
+ */
+export function sameNavLinks(a: NavHubs, b: NavHubs): boolean {
+  const key = (names: string[]) => JSON.stringify([...names].sort());
+  return (['roles', 'categories', 'companies'] as const).every((k) => key(a[k]) === key(b[k]));
 }
 
 export function findHub(taxonomy: HubTaxonomy, kind: HubKind, slug: string): HubRef | null {
