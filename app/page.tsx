@@ -216,9 +216,9 @@ export default async function HomePage() {
       {/* Hero text block — holds the page's only h1 (rotating role headline). */}
       <HomeHero />
 
-      {/* Hero Priority Board — three admin-configured cards, static on
-          desktop, manual one-up slideshow on mobile. Renders nothing when
-          no items are visible. */}
+      {/* Hero Priority Board — three admin-configured cards: three columns
+          on desktop, stacked on mobile. Renders nothing when no items are
+          visible. */}
       <HeroPriorityBoard items={heroItems} />
 
       {/* Featured Questions — pre-populated from server via HydrationBoundary.

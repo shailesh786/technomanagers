@@ -293,6 +293,13 @@ export default function AdminHeroBoard() {
   const previewNavy = draft?.surface === 'navy';
   const PreviewGlyph = heroGlyph(draft?.icon ?? HERO_ICONS[0]);
   const previewImage = draft?.imagePreview ?? draft?.image_url ?? null;
+  // The homepage shows picture areas only when a visible slotted card has an
+  // image (HeroPriorityBoard's `mediaRow`); with none, every card is compact.
+  // The preview follows the same rule so it matches what visitors get.
+  const otherCardHasImage = items.some(
+    (i) => i.priority !== null && i.visible && (isNew || i.id !== selectedId) && Boolean(i.image_url),
+  );
+  const previewCompact = !previewImage && !otherCardHasImage;
   const editorLabel = isNew ? 'NEW ITEM' : selected?.priority ? `SLOT ${selected.priority}` : 'BENCH';
 
   if (isError) {
@@ -313,7 +320,7 @@ export default function AdminHeroBoard() {
         <h2 className="font-heading text-2xl font-extrabold">Homepage Hero</h2>
         <p className="text-sm text-muted-foreground">
           Three priority slots render on the homepage — desktop shows all three side by side,
-          mobile swipes through them. Everything else waits on the bench.
+          mobile stacks them. Everything else waits on the bench.
         </p>
       </div>
 
@@ -563,6 +570,7 @@ export default function AdminHeroBoard() {
                       previewNavy ? 'bg-primary' : 'bg-background',
                     )}
                   >
+                    {!previewCompact && (
                     <div
                       className="relative flex aspect-video items-center justify-center text-white/70"
                       style={previewImage ? undefined : { backgroundImage: HERO_FALLBACK_GRADIENT }}
@@ -586,16 +594,41 @@ export default function AdminHeroBoard() {
                         />
                       )}
                     </div>
+                    )}
                     <div className="flex flex-col gap-1 p-3.5">
-                      {draft.kind.trim() && (
-                        <span
-                          className={cn(
-                            'font-mono text-[9px] font-semibold uppercase tracking-[0.12em]',
-                            previewNavy ? 'text-accent' : 'text-muted-foreground',
+                      {(previewCompact || draft.kind.trim()) && (
+                        <div className={cn('flex items-center gap-2.5', previewCompact && 'mb-1')}>
+                          {/* Compact card: glyph chip beside the kicker, tag on the right */}
+                          {previewCompact && (
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                'flex h-8 w-8 flex-none items-center justify-center rounded-lg text-white',
+                                previewNavy && 'ring-1 ring-inset ring-white/20',
+                              )}
+                              style={{ backgroundImage: HERO_FALLBACK_GRADIENT }}
+                            >
+                              <PreviewGlyph className="h-4 w-4" strokeWidth={2} />
+                            </span>
                           )}
-                        >
-                          {draft.kind}
-                        </span>
+                          {draft.kind.trim() && (
+                            <span
+                              className={cn(
+                                'min-w-0 flex-1 font-mono text-[9px] font-semibold uppercase tracking-[0.12em]',
+                                previewNavy ? 'text-accent' : 'text-muted-foreground',
+                              )}
+                            >
+                              {draft.kind}
+                            </span>
+                          )}
+                          {previewCompact && draft.tag_label.trim() && (
+                            <TagChip
+                              label={draft.tag_label}
+                              color={draft.tag_color}
+                              className="ml-auto max-w-[45%] flex-none"
+                            />
+                          )}
+                        </div>
                       )}
                       <span
                         className={cn(
@@ -797,6 +830,11 @@ export default function AdminHeroBoard() {
                   />
                   <p className="text-[11px] text-muted-foreground/70">
                     Wider or taller images are centre-cropped to 16:9 automatically.
+                  </p>
+                  <p className="text-[11px] text-muted-foreground/70">
+                    With no image on any card the homepage shows compact cards, with no picture
+                    area. Give all three an image or none: if only some have one, the others get a
+                    plain gradient block on desktop.
                   </p>
                 </div>
 

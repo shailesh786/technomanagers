@@ -56,11 +56,10 @@ export type AnalyticsEvent =
   | 'course_filter_click' // { category }
   | 'coaching_service_click' // { service }
   | 'event_click' // { event, status }
-  | 'hero_card_click' // { title, href, slot }
+  | 'hero_card_click' // { title, href, slot, layout: 'compact' | 'media' }
   // ── Homepage ───────────────────────────────────────────────────────────
   | 'home_cta_click' // { cta: 'cohort' | 'courses' | 'questions' }
   | 'home_section_viewed' // { section }
-  | 'home_carousel_moved' // { to_card } — mobile hero board, first time each card is reached
   | 'home_pill_selected' // { pill }
   | 'home_view_all_click'
   | 'home_hub_click' // { kind: 'company' | 'category', name }
