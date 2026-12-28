@@ -12,6 +12,17 @@ const nextConfig = {
       { source: '/ingest/:path*', destination: `https://${POSTHOG_REGION}.i.posthog.com/:path*` },
     ];
   },
+  async redirects() {
+    return [
+      // "AI PM Interview" was merged into "Artificial Intelligence" (Dec 2026):
+      // it held 2 questions while the same topic's other 28 sat under AI.
+      {
+        source: '/questions/category/ai-pm-interview',
+        destination: '/questions/category/artificial-intelligence',
+        permanent: true,
+      },
+    ];
+  },
   // PostHog's API uses trailing slashes (/e/, /flags/); don't redirect them away.
   skipTrailingSlashRedirect: true,
 
