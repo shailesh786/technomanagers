@@ -7,12 +7,21 @@ import type { Question } from '@/types';
 
 // vi.mock factories are hoisted above imports, so anything they close over
 // has to be created with vi.hoisted.
-const { access, state } = vi.hoisted(() => ({
-  access: { recordView: vi.fn(() => true), isExhausted: false, isViewed: vi.fn(() => false), setGateOpen: vi.fn(), openGate: vi.fn() },
+const { access, router, state, track } = vi.hoisted(() => ({
+  access: {
+    isAnswerLocked: vi.fn((_id: string) => false),
+    recordAnswerOpened: vi.fn(),
+    maxFreeAnswers: 2,
+    setGateOpen: vi.fn(),
+    openGate: vi.fn(),
+  },
+  router: { replace: vi.fn(), push: vi.fn() },
   state: { user: null as null | { id: string } },
+  track: vi.fn(),
 }));
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
+vi.mock('next/navigation', () => ({ useRouter: () => router }));
+vi.mock('@/lib/analytics', async (original) => ({ ...(await original<typeof import('@/lib/analytics')>()), track }));
 vi.mock('sonner', () => ({ toast: { info: vi.fn(), success: vi.fn() } }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: state.user }) }));
 vi.mock('@/contexts/QuestionAccessContext', () => ({ useQuestionAccess: () => access }));
@@ -26,6 +35,15 @@ vi.mock('@/hooks/useComments', () => ({ useCommentCount: () => ({ data: 0 }) }))
 // Stand-in for the community answers so the DOM order around them can be asserted.
 vi.mock('@/components/questions/CommentsSection', () => ({ default: () => <div data-testid="comments" /> }));
 
+const SHORT_ANSWER = 'Start by re-baselining the plan: find the critical path, then cut scope before adding people.';
+// Over 130 words, so the page previews it instead of showing it whole.
+const LONG_ANSWER = [
+  'This is a delivery question. Not a blame question.',
+  '',
+  'Step 1. Re-baseline',
+  ...Array.from({ length: 14 }, (_, i) => `- Point ${i + 1} adds enough words to make this a long answer worth previewing.`),
+].join('\n');
+
 const question = {
   id: 'q1',
   question_text: "Walk me through how you'd handle a project that's behind schedule.",
@@ -34,7 +52,7 @@ const question = {
   tags: null,
   difficulty: 'Medium',
   role: null,
-  sample_answer: 'Start by re-baselining the plan: find the critical path, then cut scope before adding people.',
+  sample_answer: SHORT_ANSWER,
   status: 'published',
   upvotes: 4,
   created_at: null,
@@ -90,33 +108,62 @@ const renderPage = (related: RelatedCluster[] = clusters) =>
     </TooltipProvider>,
   );
 
+const answerBox = () => document.getElementById('sample-answer')!;
+const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
 beforeEach(() => {
-  access.isExhausted = false;
+  access.isAnswerLocked.mockReset().mockReturnValue(false);
+  access.recordAnswerOpened.mockClear();
   access.setGateOpen.mockClear();
   access.openGate.mockClear();
+  router.replace.mockClear();
+  router.push.mockClear();
+  track.mockClear();
   state.user = null;
+  question.sample_answer = SHORT_ANSWER;
 });
 
 describe('QuestionDetailClient — content in the HTML', () => {
-  it('renders the sample answer into the DOM, collapsed, and reveals it on click', () => {
+  it('puts the sample answer straight under the question, ahead of the like and save bar', () => {
     renderPage();
-    const answer = screen.getByText(question.sample_answer);
-    expect(answer).not.toBeVisible();
+    const answer = answerBox();
     expect(answer).toHaveClass('question-answer');
+    expect(answer).toHaveTextContent(SHORT_ANSWER);
 
-    const toggle = screen.getByRole('button', { name: /show answer/i });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.click(toggle);
-    expect(screen.getByText(question.sample_answer)).toBeVisible();
-    expect(screen.getByRole('button', { name: /hide answer/i })).toHaveAttribute('aria-expanded', 'true');
+    const heading = screen.getByRole('heading', { level: 1, name: question.question_text });
+    // Related cards have their own Save buttons further down; the first one is the page's.
+    const save = screen.getAllByRole('button', { name: 'Save' })[0];
+    expect(before(heading, answer)).toBe(true);
+    expect(before(answer, save)).toBe(true);
   });
 
-  it('keeps the answer hidden and opens the sign-in gate once free views are exhausted', () => {
-    access.isExhausted = true;
+  it('shows the opening of a long answer and opens the rest in place', () => {
+    question.sample_answer = LONG_ANSWER;
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: /show answer/i }));
+    expect(answerBox()).toHaveTextContent('Point 14 adds enough words');
+    expect(answerBox().className).toContain('max-h-56');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Read the full answer' }));
+    expect(answerBox().className).not.toContain('max-h-56');
+    expect(access.recordAnswerOpened).toHaveBeenCalledWith('q1');
+    expect(track).toHaveBeenCalledWith('answer_revealed', { question_id: 'q1', signed_in: false });
+  });
+
+  it('asks for sign-in on the page once the free answers are used: no redirect, the question stays', () => {
+    access.isAnswerLocked.mockReturnValue(true);
+    question.sample_answer = LONG_ANSWER;
+    renderPage();
+
+    // The page itself is never gated, and it is counted like any other view.
+    expect(screen.getByRole('heading', { level: 1, name: question.question_text })).toBeInTheDocument();
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(access.openGate).not.toHaveBeenCalled();
+    expect(track).toHaveBeenCalledWith('question_viewed', expect.objectContaining({ question_id: 'q1', has_answer: true }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to read the full answer' }));
     expect(access.openGate).toHaveBeenCalledWith('answer_locked');
-    expect(screen.getByText(question.sample_answer)).not.toBeVisible();
+    expect(answerBox().className).toContain('max-h-56');
+    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it('links company badges and category chips to the filtered list', () => {
@@ -145,13 +192,12 @@ describe('QuestionDetailClient — content in the HTML', () => {
 
   it('renders the related clusters and pager below the community answers, after the sample answer', () => {
     renderPage();
-    const answer = screen.getByText(question.sample_answer);
+    const answer = answerBox();
     const comments = screen.getByTestId('comments');
     const category = screen.getByRole('region', { name: 'More Program Management Questions' });
     const company = screen.getByRole('region', { name: 'More Questions Asked at Amazon' });
     const pager = screen.getByRole('navigation', { name: /previous and next question/i });
 
-    const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect(before(answer, comments)).toBe(true);
     expect(before(comments, category)).toBe(true);
     expect(before(category, company)).toBe(true);
@@ -164,7 +210,8 @@ describe('QuestionDetailClient — content in the HTML', () => {
 
   it('omits the clusters when there are none but keeps the pager', () => {
     renderPage([]);
-    expect(screen.queryByRole('region')).toBeNull();
+    // The sample answer is a labelled region too; only the clusters go.
+    expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-labelledby'))).toEqual(['sample-answer-heading']);
     expect(screen.getByRole('navigation', { name: /previous and next question/i })).toBeInTheDocument();
   });
 });

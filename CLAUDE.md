@@ -300,9 +300,12 @@ NEXT_PUBLIC_LEADS_SHEET_URL=    # "Google Sheet" button in Admin → Leads
 | `app/questions/page.tsx` | Questions listing — server prefetch + HydrationBoundary (ISR, 60 s) |
 | `app/questions/[id]/page.tsx` | Question detail — ISR 60 s. Loads the question, related clusters, prev/next neighbours and the first page of community answers (hydrated into the comments hooks' keys); emits QAPage/WebPage + BreadcrumbList JSON-LD |
 | `app/questions/[id]/preview/page.tsx` | Admin draft preview — dynamic, session cookie, noindex |
-| `components/questions/QuestionDetailClient.tsx` | Detail page body — breadcrumbs, badge/chip links to the filtered list, answer always in the DOM (collapsed; reveal goes through the free-view gate), community answers, then the related block |
+| `components/questions/QuestionDetailClient.tsx` | Detail page body — breadcrumbs, badge/chip links to the filtered list, the sample answer (`SampleAnswer`), like/save bar, course card, community answers, then the related block. The page is never gated or redirected |
+| `components/questions/SampleAnswer.tsx` | The sample answer box: whole answer always in the DOM (`.question-answer`, the paywall JSON-LD selector), opening shown clipped with a fade, "Read the full answer" opens the rest in place. Past 2 full answers an anonymous visitor gets the sign-in modal on the page; answers of 130 words or fewer are shown whole |
+| `lib/answer-format.ts` | Pure plain-text → blocks parser for sample answers ("Step N." headings, bullets, numbered points, bold labels), plus word count and reading time. Never HTML, never Markdown |
+| `contexts/QuestionAccessContext.tsx` | Free-answer gate: counts full answers opened by an anonymous visitor (ids in `localStorage`, so it survives a reload), `isAnswerLocked(id)`, and the sign-in modal state. Question pages and card clicks are never gated |
 | `components/questions/RelatedQuestions.tsx` | Related clusters (same category ×3, same company ×2, trending fallback) rendered with `QuestionCard` + "View all" hub links, then `QuestionPager` |
-| `components/questions/QuestionPager.tsx` | ← Previous / Next → question links (newest-first chain); clicks go through the free-view gate like cards do |
+| `components/questions/QuestionPager.tsx` | ← Previous / Next → question links (newest-first chain); a plain click routes client-side, never gated |
 | `components/RelativeTime.tsx` | Hydration-safe "N days ago" `<time>` — renders the server label, recomputes after mount |
 | `lib/related-questions.ts` | Pure cluster selection: sizes, headings, hub hrefs, de-duplication, trending fallback, "View all N" threshold |
 | `lib/hubs.ts` | Pure hub logic: slugify, taxonomy from question tags, indexability threshold (3), titles/descriptions/intros, CollectionPage + Breadcrumb JSON-LD |

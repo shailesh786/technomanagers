@@ -21,13 +21,13 @@
 
 export type AnalyticsEvent =
   // ── Sign-in ────────────────────────────────────────────────────────────
-  | 'signin_gate_shown' // { reason, surface: 'modal' | 'toast', viewed_count? }
+  | 'signin_gate_shown' // { reason, surface: 'modal' | 'toast', viewed_count? } — viewed_count = free full answers read
   | 'signin_gate_dismissed'
   | 'sign_in_started' // { source }
   | 'sign_in_completed' // { source, is_new_user }
   // ── Questions ──────────────────────────────────────────────────────────
   | 'question_viewed' // { question_id, has_answer, category, company, difficulty, signed_in }
-  | 'answer_revealed' // { question_id, signed_in }
+  | 'answer_revealed' // { question_id, signed_in } — the full answer opened
   | 'question_liked' // { question_id, surface }
   | 'question_saved' // { question_id, surface }
   | 'comment_posted' // { question_id, is_reply }

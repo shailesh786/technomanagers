@@ -23,7 +23,7 @@ export default function HubQuestionList({
   /** Recorded with card clicks: 'hub' (company/category/role pages) or 'course'. */
   surface?: 'hub' | 'course';
 }) {
-  const { isAuthenticated, savedIds, likedIds, handleUpvote, handleToggleSave } = useQuestionCardActions();
+  const { savedIds, likedIds, handleUpvote, handleToggleSave } = useQuestionCardActions();
 
   return (
     <div className={className}>
@@ -36,7 +36,6 @@ export default function HubQuestionList({
           isLiked={likedIds.has(q.id)}
           onUpvote={() => handleUpvote(q.id)}
           onToggleSave={() => handleToggleSave(q.id)}
-          isAuthenticated={isAuthenticated}
         />
       ))}
     </div>

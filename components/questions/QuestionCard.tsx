@@ -3,8 +3,9 @@
 /**
  * components/questions/QuestionCard.tsx  —  Client Component ✅
  *
- * Needs 'use client': useRouter() (navigation on click), useQuestionAccess()
- * (client context), onClick event handlers (upvote, save, card click).
+ * Needs 'use client': useRouter() (navigation on click) and onClick event
+ * handlers (upvote, save, card click). Opening a question is never gated:
+ * the sign-in gate sits on the full answer (SampleAnswer).
  *
  * Changes from src/components/questions/QuestionCard.tsx:
  * - Added 'use client' directive
@@ -12,16 +13,14 @@
  *   → `import { useRouter } from 'next/navigation'`
  * - `const navigate = useNavigate()` → `const router = useRouter()`
  * - `navigate('/questions/id')` → `router.push('/questions/id')`
- * - `@/contexts/QuestionAccessContext` → `@/contexts/QuestionAccessContext` ✅
  * - `@/components/ui/badge` → `@/components/ui/badge` ✅
  * - `@/types` → `@/types` ✅
  * - All visual design UNCHANGED.
  */
 
 import { useRouter } from 'next/navigation';
-import { ThumbsUp, Bookmark, BookmarkCheck, Lock, MessageCircle } from 'lucide-react';
+import { ThumbsUp, Bookmark, BookmarkCheck, MessageCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { useQuestionAccess } from '@/contexts/QuestionAccessContext';
 import { cn } from '@/lib/utils';
 import type { Question } from '@/types';
 
@@ -31,7 +30,6 @@ interface QuestionCardProps {
   isLiked?: boolean;
   onUpvote: () => void;
   onToggleSave: () => void;
-  isAuthenticated: boolean;
   /** Data attributes for the card link (trackAttrs from lib/analytics). */
   linkAttrs?: Record<string, string>;
 }
@@ -48,26 +46,17 @@ export default function QuestionCard({
   isLiked,
   onUpvote,
   onToggleSave,
-  isAuthenticated,
   linkAttrs,
 }: QuestionCardProps) {
   const router = useRouter();
-  const { recordView, isExhausted, isViewed } = useQuestionAccess();
 
   const handleClick = (e: React.MouseEvent) => {
-    // Let the browser handle modified/middle clicks (new tab, etc.) — only a
-    // plain left click goes through the free-view gate.
+    // Let the browser handle modified/middle clicks (new tab, etc.) — a plain
+    // left click becomes a client-side navigation.
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    const allowed = recordView(question.id);
-    if (allowed) {
-      router.push(`/questions/${question.id}`);
-    }
+    router.push(`/questions/${question.id}`);
   };
-
-  // Lock styling for non-authed users out of free views — except questions
-  // they already viewed, whose answers stay readable.
-  const showLock = !isAuthenticated && isExhausted && !isViewed(question.id);
 
   return (
     <div className="group relative rounded-xl border bg-background p-5 shadow-sm hover:shadow-md transition-all duration-200">
@@ -103,7 +92,7 @@ export default function QuestionCard({
       </a>
 
       {/* Stats row */}
-      <div className={`flex items-center gap-4 mt-4 pt-3 border-t ${showLock ? 'relative' : ''}`}>
+      <div className="flex items-center gap-4 mt-4 pt-3 border-t">
         <button
           onClick={onUpvote}
           className={cn(
@@ -140,19 +129,7 @@ export default function QuestionCard({
             <span>{question.comment_count}</span>
           </a>
         )}
-
-        {showLock && (
-          <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
-            <Lock className="h-3.5 w-3.5" />
-            Sign in to view
-          </span>
-        )}
       </div>
-
-      {/* Blur overlay when gated */}
-      {showLock && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 rounded-b-xl bg-gradient-to-t from-background/90 to-transparent" />
-      )}
     </div>
   );
 }
