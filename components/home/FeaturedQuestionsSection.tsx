@@ -34,7 +34,7 @@ export default function FeaturedQuestionsSection() {
   });
 
   // Same like/save wiring (and sign-in toasts) as every other question card.
-  const { isAuthenticated, savedIds, likedIds, handleUpvote, handleToggleSave } = useQuestionCardActions();
+  const { savedIds, likedIds, handleUpvote, handleToggleSave } = useQuestionCardActions();
 
   const featuredQuestions = questions?.slice(0, 4) || [];
 
@@ -88,7 +88,6 @@ export default function FeaturedQuestionsSection() {
               question={q}
               isSaved={savedIds.includes(q.id)}
               isLiked={likedIds.has(q.id)}
-              isAuthenticated={isAuthenticated}
               onUpvote={() => handleUpvote(q.id)}
               onToggleSave={() => handleToggleSave(q.id)}
             />

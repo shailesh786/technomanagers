@@ -1,10 +1,9 @@
 'use client';
 
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Heart, Bookmark, BookmarkCheck, MessageCircle, ChevronDown, ChevronUp, Lock } from 'lucide-react';
+import { ChevronRight, Heart, Bookmark, BookmarkCheck, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge, badgeVariants } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,6 +14,7 @@ import { useCommentCount } from '@/hooks/useComments';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQuestionAccess } from '@/contexts/QuestionAccessContext';
 import CommentsSection from '@/components/questions/CommentsSection';
+import SampleAnswer from '@/components/questions/SampleAnswer';
 import RelatedQuestions from '@/components/questions/RelatedQuestions';
 import CoursePromoCard from '@/components/courses/CoursePromoCard';
 import type { CoursePromo } from '@/lib/course-pages';
@@ -37,15 +37,12 @@ interface Props {
 }
 
 export default function QuestionDetailClient({ id, clusters, neighbours, coursePromo }: Props) {
-  const router = useRouter();
   const { data: question, isLoading } = useQuestion(id);
   const { user } = useAuth();
-  const { recordView, isExhausted, isViewed, openGate } = useQuestionAccess();
+  const { openGate } = useQuestionAccess();
   const { data: savedIds = [] } = useSavedQuestions(user?.id);
   const save = useSaveQuestion();
   const unsave = useUnsaveQuestion();
-  const [showAnswer, setShowAnswer] = useState(false);
-  const [accessGranted, setAccessGranted] = useState<boolean | null>(null);
 
   // Likes — the displayed count is question.upvotes (the counter column),
   // the SAME source the list/homepage cards render. Previously this page
@@ -57,21 +54,12 @@ export default function QuestionDetailClient({ id, clusters, neighbours, courseP
   // Comment count
   const { data: commentCount = 0 } = useCommentCount(id);
 
-  useEffect(() => {
-    if (id) {
-      const allowed = recordView(id);
-      setAccessGranted(allowed);
-      if (!allowed) {
-        router.replace('/questions');
-      }
-    }
-  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // One event per question actually shown (not per gated redirect), carrying
-  // the tags so engagement can be compared by topic and by answer coverage.
+  // One event per question shown, carrying the tags so engagement can be
+  // compared by topic and by answer coverage. Every question page is open to
+  // everyone; only reading an answer in full is gated (SampleAnswer).
   const loadedId = question?.id;
   useEffect(() => {
-    if (!accessGranted || !question) return;
+    if (!question) return;
     track('question_viewed', {
       question_id: question.id,
       has_answer: !!question.sample_answer?.trim(),
@@ -80,9 +68,7 @@ export default function QuestionDetailClient({ id, clusters, neighbours, courseP
       difficulty: question.difficulty,
       signed_in: !!user,
     });
-  }, [accessGranted, loadedId]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (accessGranted === false) return null;
+  }, [loadedId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isLoading) {
     return (
@@ -125,14 +111,6 @@ export default function QuestionDetailClient({ id, clusters, neighbours, courseP
       save.mutate({ userId: user!.id, questionId: question.id });
     }
   });
-
-  const handleShowAnswer = () => {
-    // An already-viewed question keeps its answer readable even after the
-    // free views run out — visitors get a true maxFreeViews answers.
-    if (!user && isExhausted && !isViewed(question.id)) { openGate('answer_locked'); return; }
-    if (!showAnswer) track('answer_revealed', { question_id: question.id, signed_in: !!user });
-    setShowAnswer(!showAnswer);
-  };
 
   const scrollToComments = () => {
     document.getElementById('comments-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -194,7 +172,14 @@ export default function QuestionDetailClient({ id, clusters, neighbours, courseP
           ))}
         </div>
 
-        {/* Action Bar */}
+        {/* Sample answer — opening shown, the rest one press away. Trimmed check
+            so a whitespace-only answer renders nothing (the JSON-LD trims the
+            same way). Keyed so each question starts collapsed. */}
+        {!!question.sample_answer?.trim() && (
+          <SampleAnswer key={question.id} questionId={question.id} answer={question.sample_answer} />
+        )}
+
+        {/* Action bar — under the answer, so the answer is the first thing after the question */}
         <div className="flex gap-3 py-4 border-y">
           <Tooltip>
             <TooltipTrigger asChild>
@@ -221,35 +206,6 @@ export default function QuestionDetailClient({ id, clusters, neighbours, courseP
             {commentCount}
           </Button>
         </div>
-
-        {/* Answer — trimmed check so a whitespace-only sample answer doesn't
-            render an empty toggle (the JSON-LD trims the same way). */}
-        {!!question.sample_answer?.trim() && (
-          <div className="rounded-xl border">
-            <button
-              onClick={handleShowAnswer}
-              aria-expanded={showAnswer}
-              aria-controls="sample-answer"
-              className="w-full flex items-center justify-between p-4 text-left font-heading font-semibold"
-            >
-              <span className="flex items-center gap-2">
-                {!user && isExhausted && !isViewed(question.id) && <Lock className="h-4 w-4 text-muted-foreground" />}
-                {showAnswer ? 'Hide Answer' : 'Show Answer'}
-              </span>
-              {showAnswer ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-            </button>
-            {/* Rendered whether or not it is revealed, so the answer is in the
-                server HTML. `.question-answer` is the paywall selector in the
-                route's JSON-LD. */}
-            <div
-              id="sample-answer"
-              hidden={!showAnswer}
-              className="question-answer px-4 pb-4 text-muted-foreground leading-relaxed whitespace-pre-wrap"
-            >
-              {question.sample_answer}
-            </div>
-          </div>
-        )}
 
         {coursePromo && <CoursePromoCard promo={coursePromo} eyebrow="Go deeper with the course" />}
 

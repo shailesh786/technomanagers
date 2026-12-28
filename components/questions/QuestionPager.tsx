@@ -6,14 +6,13 @@
  * question in newest-first order (see getNeighbours in the route), so a
  * crawler — or a reader — can walk the whole bank from any entry point.
  *
- * Navigation goes through the free-view gate first, exactly as QuestionCard
- * does: the href is real for crawlers, the click records a view and only
- * then routes.
+ * The href is real for crawlers; a plain click becomes a client-side
+ * navigation, exactly as QuestionCard does. Opening a question is never
+ * gated: the sign-in gate sits on the full answer (SampleAnswer).
  */
 
 import { useRouter } from 'next/navigation';
 import type { MouseEvent } from 'react';
-import { useQuestionAccess } from '@/contexts/QuestionAccessContext';
 import type { NeighbourQuestion, QuestionNeighbours } from '@/lib/related-questions';
 
 function PagerLink({
@@ -24,15 +23,13 @@ function PagerLink({
   direction: 'prev' | 'next';
 }) {
   const router = useRouter();
-  const { recordView } = useQuestionAccess();
   const href = `/questions/${question.id}`;
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    // Let the browser handle modified/middle clicks (new tab, etc.) — only a
-    // plain left click goes through the free-view gate.
+    // Let the browser handle modified/middle clicks (new tab, etc.).
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    if (recordView(question.id)) router.push(href);
+    router.push(href);
   };
 
   return (

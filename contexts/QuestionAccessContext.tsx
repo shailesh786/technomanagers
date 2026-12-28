@@ -1,8 +1,16 @@
 'use client';
 
 /**
- * Manages the free-view gate — tracks how many questions an unauthenticated
- * user has viewed before prompting sign-in.
+ * The free-answer gate.
+ *
+ * Every question page, and the opening of every sample answer, is open to
+ * everyone. Reading an answer in full is free for the first MAX_FREE_ANSWERS
+ * questions; after that an anonymous visitor is asked to sign in, on the page,
+ * with no redirect. Signed-in users are never gated.
+ *
+ * The ids of the answers opened are kept in localStorage, so the count
+ * survives a reload or a return visit. They are question ids only — nothing
+ * about the visitor, and not an auth token.
  */
 
 import {
@@ -10,6 +18,7 @@ import {
   useContext,
   useState,
   useCallback,
+  useEffect,
   useMemo,
   type ReactNode,
 } from 'react';
@@ -17,83 +26,104 @@ import { useAuth } from '@/contexts/AuthContext';
 import { track } from '@/lib/analytics';
 
 interface QuestionAccessContextType {
-  /** Number of question detail pages viewed this session (unauthenticated only) */
-  viewedCount: number;
-  /** Whether the user can view a new question detail / answer */
-  canView: boolean;
-  /** Record that a question was viewed. Returns true if allowed, false if gated. */
-  recordView: (questionId: string) => boolean;
+  /** Full answers this anonymous visitor has opened in this browser. */
+  openedCount: number;
+  /** Full answers an anonymous visitor may open before the sign-in gate. */
+  maxFreeAnswers: number;
+  /**
+   * True when an anonymous visitor has used the free answers and this is not
+   * one of them. An answer already opened stays readable, so visitors truly
+   * get MAX_FREE_ANSWERS answers (the gate fires on the next distinct one).
+   */
+  isAnswerLocked: (questionId: string) => boolean;
+  /** Count a full read. Does nothing for signed-in users and repeat reads. */
+  recordAnswerOpened: (questionId: string) => void;
   /** Whether the sign-in gate modal is open */
   gateOpen: boolean;
   setGateOpen: (open: boolean) => void;
   /** Open the gate, recording what the visitor was trying to do. */
   openGate: (reason: GateReason) => void;
-  /** Max free views for non-signed-in users */
-  maxFreeViews: number;
-  /** Whether the user has exhausted free views (only relevant when not signed in) */
-  isExhausted: boolean;
-  /**
-   * Whether this question is one of the free views already used this session.
-   * Lock checks must be `isExhausted && !isViewed(id)` — an already-viewed
-   * question keeps its answer readable, so visitors truly get MAX_FREE_VIEWS
-   * answers (the gate fires on the next distinct question).
-   */
-  isViewed: (questionId: string) => boolean;
 }
 
 /** What an anonymous visitor tried to do when the sign-in gate came up. */
-export type GateReason = 'free_limit' | 'answer_locked' | 'like' | 'save' | 'comment' | 'comment_like' | 'comment_reply';
+export type GateReason = 'answer_locked' | 'like' | 'save' | 'comment' | 'comment_like' | 'comment_reply';
 
 const QuestionAccessContext = createContext<QuestionAccessContextType | null>(null);
 
-const MAX_FREE_VIEWS = 2;
+const MAX_FREE_ANSWERS = 2;
+
+export const FREE_ANSWERS_KEY = 'tm-free-answers';
+
+function readStoredIds(): string[] {
+  try {
+    const stored: unknown = JSON.parse(window.localStorage.getItem(FREE_ANSWERS_KEY) ?? '[]');
+    return Array.isArray(stored) ? stored.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    // No storage, or a value we did not write: start from zero.
+    return [];
+  }
+}
+
+function writeStoredIds(ids: Iterable<string>) {
+  try {
+    window.localStorage.setItem(FREE_ANSWERS_KEY, JSON.stringify(Array.from(ids)));
+  } catch {
+    // Storage blocked (private mode, quota): the count lasts for this page load only.
+  }
+}
 
 export function QuestionAccessProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
-  const [viewedIds, setViewedIds] = useState<Set<string>>(new Set());
+  const { user, isLoading } = useAuth();
+  const [openedIds, setOpenedIds] = useState<Set<string>>(new Set());
   const [gateOpen, setGateOpen] = useState(false);
 
-  const viewedCount = viewedIds.size;
-  const isExhausted = !user && viewedCount >= MAX_FREE_VIEWS;
-  const canView = !!user || viewedCount < MAX_FREE_VIEWS;
+  // Read after mount, never during render: the server has no localStorage, and
+  // the first client render has to match the server's.
+  useEffect(() => {
+    const stored = readStoredIds();
+    if (stored.length) setOpenedIds((prev) => new Set([...stored, ...prev]));
+  }, []);
+
+  const openedCount = openedIds.size;
 
   const openGate = useCallback(
     (reason: GateReason) => {
-      track('signin_gate_shown', { reason, surface: 'modal', viewed_count: viewedIds.size });
+      track('signin_gate_shown', { reason, surface: 'modal', viewed_count: openedIds.size });
       setGateOpen(true);
     },
-    [viewedIds],
+    [openedIds],
   );
 
-  const recordView = useCallback(
+  // While the session is still resolving nobody is locked, so a signed-in
+  // reader never sees the sign-in wording flash on load.
+  const isAnswerLocked = useCallback(
+    (questionId: string) =>
+      !isLoading && !user && !openedIds.has(questionId) && openedIds.size >= MAX_FREE_ANSWERS,
+    [isLoading, user, openedIds],
+  );
+
+  const recordAnswerOpened = useCallback(
     (questionId: string) => {
-      if (user) return true;
-      if (viewedIds.has(questionId)) return true;
-      if (viewedIds.size >= MAX_FREE_VIEWS) {
-        openGate('free_limit');
-        return false;
-      }
-      setViewedIds((prev) => new Set(prev).add(questionId));
-      return true;
+      if (user || openedIds.has(questionId)) return;
+      // Merge with what is stored now, so a second tab's reads are not lost.
+      const next = new Set([...readStoredIds(), ...openedIds, questionId]);
+      writeStoredIds(next);
+      setOpenedIds(next);
     },
-    [user, viewedIds, openGate],
+    [user, openedIds],
   );
-
-  const isViewed = useCallback((questionId: string) => viewedIds.has(questionId), [viewedIds]);
 
   const value = useMemo(
     () => ({
-      viewedCount,
-      canView,
-      recordView,
+      openedCount,
+      maxFreeAnswers: MAX_FREE_ANSWERS,
+      isAnswerLocked,
+      recordAnswerOpened,
       gateOpen,
       setGateOpen,
       openGate,
-      maxFreeViews: MAX_FREE_VIEWS,
-      isExhausted,
-      isViewed,
     }),
-    [viewedCount, canView, recordView, gateOpen, setGateOpen, openGate, isExhausted, isViewed],
+    [openedCount, isAnswerLocked, recordAnswerOpened, gateOpen, setGateOpen, openGate],
   );
 
   return (

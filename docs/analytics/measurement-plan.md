@@ -61,12 +61,53 @@ replays for the "why".
 
 | # | Hypothesis | How to read it | If true | If false |
 |---|-----------|----------------|---------|----------|
-| H4 | The 2-free-answers gate converts enough readers to justify the friction | Funnel `signin_gate_shown` (reason `free_limit` / `answer_locked`) → `sign_in_started` → `sign_in_completed`; plus exit rate right after the gate | Keep it (≥ ~10% complete sign-in) | Under ~5% and most leave: raise the limit or gate something else (saves, community answers) |
+| H4 | The 2-free-answers gate converts enough readers to justify the friction | Funnel `signin_gate_shown` (reason `answer_locked`; `free_limit` until 28 Dec 2026) → `sign_in_started` → `sign_in_completed`; plus exit rate right after the gate | Keep it (≥ ~10% complete sign-in) | Under ~5% and most leave: raise the limit or gate something else (saves, community answers) |
 | H5 | Sample answers are the product: questions with one are far more engaging | `answer_revealed` ÷ `question_viewed` where `has_answer = true`; time on page and next-page rate split by `has_answer` | Writing the missing answers is the top content job | Answers matter less than the question itself; prioritise more questions |
 | H6 | Signed-in users don't come back | Retention of `sign_in_completed` users on `question_viewed` (week 1, week 4) | Don't build profile / saved-list / progress features yet; treat sign-in as lead capture and add an email follow-up | There is a habit to build on: saved lists, streaks, weekly digest |
 | H7 | Likes, saves and community answers are barely used | Counts of `question_liked`, `question_saved`, `comment_posted` per 100 `question_viewed` | Simplify the page; stop spending on moderation and comment features | Community is real — surface it more |
 | H8 | Filters and search are rarely used; people arrive deep and move via links | `question_filter_applied` and `question_search` per `/questions` visit; which filter; top search terms | Freeze filter work; invest in hub pages and internal links | Search terms tell you which questions to write next |
 | H9 | A few companies/categories drive most engaged reading | `question_viewed` by `company` and `category`, with reveal rate | Write more for the winners; make those hubs prominent | Keep coverage broad |
+
+#### Readout, 3–27 Dec 2026 (25 days) — question pages
+
+Bots removed. Small numbers: directional only.
+
+| Measure | All | Laptop | Phone |
+|---------|-----|--------|-------|
+| Question views (78 people, 89 visits, about 5 a day) | 130 | 97 | 33 |
+| Answer opened ("Show Answer") | 26 (20%) | 14 (14%) | 12 (36%) |
+
+- Readers who opened the answer did it 4 seconds after the page loaded (median)
+  and stayed 73 seconds more. Those who did not left the page after 8 seconds.
+- By position in the visit: first question 15% opened, second 25%, third 43%.
+  Signed in 8 of 29, anonymous 18 of 101.
+- 64 of the 89 visits began elsewhere on the site (cohort, course, home). Only 6
+  landed from Google. Views that were the landing page opened 1 of 25.
+- The page showed none of the answer: a plain "Show Answer" row, and behind it
+  grey unformatted text (116 answers, median 449 words).
+- The gate redirected the third question to the list and showed the sign-in
+  modal: 17 times in 9 visits. 4 of those visits signed in; all 6 redirected
+  page loads were the last page of the visit.
+
+What changed on 28 Dec 2026 (branch `feat/answer-preview`): the opening of every
+answer is visible under the question, with one "Read the full answer" button
+that opens the rest in place; answers are typeset (step headings, lists, bold
+labels); like and save moved under the answer. The gate now counts full answers
+read, not pages viewed: every question page opens, and the third full answer
+asks for sign-in on the page with no redirect. The count is kept in the browser,
+so it survives a reload (before, a reload reset it). Read these roughly three
+weeks after it ships, against the table above:
+
+| # | Hypothesis | How to read it | If true | If false |
+|---|-----------|----------------|---------|----------|
+| H40 | Showing the opening of the answer lifts full-answer opens | `answer_revealed` ÷ `question_viewed` (`has_answer`), by device. Was 20% (laptop 14%, phone 36%) | About 35% or more: keep the preview | Flat: the opening is not what decides it; try opening answers fully for everyone |
+| H41 | Asking for sign-in on the page, with the opening still visible, loses fewer readers than the redirect did | `signin_gate_shown` (`answer_locked`) → `sign_in_completed`, and the share of gated views that end the visit. Was 4 of 9 gated visits signed in; all 6 redirected loads left | Keep the 2-answer limit | Most still leave: raise the limit, or gate saves and comments only |
+| H42 | Readers who do not open the full answer now read the opening | Median time on question views with no `answer_revealed`. Was 8 seconds | 15 seconds or more: sharpen the first paragraph of the weakest answers | Still about 8 seconds: the visitor did not want this question; work on what sends them (links from cohort and course pages) |
+
+An A/B test is not possible at about 5 views a day; these are before/after
+reads. `question_viewed` now fires on every question page (the redirected third
+question used not to count), and an answer of 130 words or fewer is shown whole
+and never fires `answer_revealed`.
 
 ### C. Cross-sell from free content
 
@@ -149,7 +190,7 @@ UTM parameters, device, country.
 
 | Event | When | Properties |
 |-------|------|------------|
-| `signin_gate_shown` | An anonymous visitor hit something that needs an account | `reason`: `free_limit` (3rd question), `answer_locked`, `like`, `save`, `comment`, `comment_like`, `comment_reply` · `surface`: `modal` / `toast` · `viewed_count` |
+| `signin_gate_shown` | An anonymous visitor hit something that needs an account | `reason`: `answer_locked` (the 3rd full answer), `like`, `save`, `comment`, `comment_like`, `comment_reply`; `free_limit` (3rd question page, redirected) was retired 28 Dec 2026 · `surface`: `modal` / `toast` · `viewed_count`: free full answers read so far (before 28 Dec 2026: question pages viewed) |
 | `signin_gate_dismissed` | Gate closed without signing in | — |
 | `sign_in_started` | Google sign-in button pressed | `source`: `gate`, `navbar`, `navbar_mobile`, `auth_page` |
 | `sign_in_completed` | Back on the site, signed in | `source`, `is_new_user` |
@@ -158,8 +199,8 @@ UTM parameters, device, country.
 
 | Event | When | Properties |
 |-------|------|------------|
-| `question_viewed` | A question page was shown (not a gated redirect) | `question_id`, `has_answer`, `category`, `company`, `difficulty`, `signed_in` |
-| `answer_revealed` | "Show Answer" opened | `question_id`, `signed_in` |
+| `question_viewed` | A question page was shown (every one since 28 Dec 2026; before, not the redirected third question) | `question_id`, `has_answer`, `category`, `company`, `difficulty`, `signed_in` |
+| `answer_revealed` | The full answer opened: "Read the full answer" pressed, or opened automatically on return from a sign-in the reader started there (before 28 Dec 2026: "Show Answer") | `question_id`, `signed_in` |
 | `question_liked` / `question_saved` | Like or save succeeded for a signed-in user | `question_id`, `surface`: `detail`, `list`, `card` |
 | `comment_posted` | A community answer or reply was posted | `question_id`, `is_reply` |
 | `question_filter_applied` | A filter or sort was set on `/questions` | `filter`: `role`, `company`, `category`, `difficulty`, `sort` · `value` |

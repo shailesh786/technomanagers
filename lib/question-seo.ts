@@ -82,9 +82,10 @@ export interface QuestionJsonLdInput {
  *   answers, with the `Question` / `Answer` entities Google's Q&A rich result
  *   reads. The sample answer is the `acceptedAnswer` (authored by the site);
  *   community answers are `suggestedAnswer`s. When the sample answer exists it
- *   is also declared as metered paywall content — it is in the HTML but
- *   revealed behind the free-view gate, and `isAccessibleForFree` + `hasPart`
- *   is how that is stated rather than read as cloaking.
+ *   is also declared as metered paywall content — all of it is in the HTML,
+ *   its opening is visible, and the rest opens behind the free-answer gate;
+ *   `isAccessibleForFree` + `hasPart` is how that is stated rather than read
+ *   as cloaking.
  * - `BreadcrumbList` — Home › Interview Questions › primary category › this
  *   question — mirroring the visible trail.
  */

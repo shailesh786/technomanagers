@@ -84,7 +84,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Threads ?next= through to the callback URL so users redirected to /auth
   // (e.g. from /profile) land back on their intended page after signing in.
   // Without an explicit next, return to the CURRENT page — a reader signing
-  // in from the free-view gate lands back on the question they were reading.
+  // in from the free-answer gate lands back on the question they were reading
+  // (SampleAnswer then opens the answer they asked for).
   // On /auth itself there is no page to return to, so fall back to /questions.
   const signInWithGoogle = useCallback(async (source: SignInSource) => {
     markSignInStarted(source);

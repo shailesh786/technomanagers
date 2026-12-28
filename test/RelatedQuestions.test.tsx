@@ -5,7 +5,7 @@ import type { RelatedCluster } from '@/lib/related-questions';
 import type { Question } from '@/types';
 
 const { access, router, state, toast } = vi.hoisted(() => ({
-  access: { recordView: vi.fn(() => true), isExhausted: false, isViewed: vi.fn(() => false), setGateOpen: vi.fn(), openGate: vi.fn() },
+  access: { setGateOpen: vi.fn(), openGate: vi.fn() },
   router: { push: vi.fn(), replace: vi.fn() },
   state: { user: null as null | { id: string } },
   toast: { info: vi.fn(), success: vi.fn() },
@@ -65,7 +65,7 @@ const neighbours = {
 };
 
 beforeEach(() => {
-  access.recordView.mockClear().mockReturnValue(true);
+  access.openGate.mockClear();
   router.push.mockClear();
   toast.info.mockClear();
   state.user = null;
@@ -96,7 +96,7 @@ describe('RelatedQuestions', () => {
     expect(within(company).getByRole('link', { name: 'View all 14' })).toHaveAttribute('href', '/questions/company/google');
   });
 
-  it('renders previous/next links that pass through the free-view gate before routing', () => {
+  it('renders previous/next links that route on a plain click, with no sign-in gate in the way', () => {
     render(<RelatedQuestions clusters={clusters} neighbours={neighbours} />);
     const nav = screen.getByRole('navigation', { name: /previous and next question/i });
     const prev = within(nav).getByRole('link', { name: /previous question.*Previous one/i });
@@ -107,12 +107,19 @@ describe('RelatedQuestions', () => {
     expect(next).toHaveAttribute('rel', 'next');
 
     fireEvent.click(next);
-    expect(access.recordView).toHaveBeenCalledWith('n1');
     expect(router.push).toHaveBeenCalledWith('/questions/n1');
-
-    access.recordView.mockReturnValue(false);
     fireEvent.click(prev);
-    expect(router.push).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenLastCalledWith('/questions/p1');
+    expect(access.openGate).not.toHaveBeenCalled();
+  });
+
+  it('opens a related question on a plain card click, with no sign-in gate in the way', () => {
+    render(<RelatedQuestions clusters={clusters} neighbours={neighbours} />);
+    const category = screen.getByRole('region', { name: 'More Execution Questions' });
+    fireEvent.click(within(category).getByText('How would you ship with half the team?'));
+    expect(router.push).toHaveBeenCalledWith('/questions/c2');
+    expect(access.openGate).not.toHaveBeenCalled();
+    expect(screen.queryByText(/sign in to view/i)).toBeNull();
   });
 
   it('leaves modified clicks to the browser so Cmd/Ctrl-click opens a new tab', () => {
@@ -124,7 +131,6 @@ describe('RelatedQuestions', () => {
     fireEvent.click(next, { ctrlKey: true });
     fireEvent.click(next, { shiftKey: true });
     fireEvent.click(next, { button: 1 });
-    expect(access.recordView).not.toHaveBeenCalled();
     expect(router.push).not.toHaveBeenCalled();
   });
 

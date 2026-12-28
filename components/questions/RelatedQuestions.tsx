@@ -24,7 +24,7 @@ interface Props {
 }
 
 export default function RelatedQuestions({ clusters, neighbours }: Props) {
-  const { isAuthenticated, savedIds, likedIds, handleUpvote, handleToggleSave } = useQuestionCardActions();
+  const { savedIds, likedIds, handleUpvote, handleToggleSave } = useQuestionCardActions();
 
   const hasNeighbours = Boolean(neighbours.prev || neighbours.next);
   if (!clusters.length && !hasNeighbours) return null;
@@ -57,7 +57,6 @@ export default function RelatedQuestions({ clusters, neighbours }: Props) {
                 isLiked={likedIds.has(q.id)}
                 onUpvote={() => handleUpvote(q.id)}
                 onToggleSave={() => handleToggleSave(q.id)}
-                isAuthenticated={isAuthenticated}
               />
             ))}
           </div>

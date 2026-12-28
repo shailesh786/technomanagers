@@ -322,7 +322,6 @@ export default function QuestionsClient() {
                   question={q}
                   isSaved={savedIds.includes(q.id)}
                   isLiked={likedIds.has(q.id)}
-                  isAuthenticated={!!user}
                   onUpvote={() => handleUpvote(q.id)}
                   onToggleSave={() => handleToggleSave(q.id)}
                 />
