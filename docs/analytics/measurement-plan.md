@@ -160,11 +160,11 @@ the table above:
 
 | # | Hypothesis | How to read it | If true | If false |
 |---|-----------|----------------|---------|----------|
-| H34 | Putting the card title and offer on the first screen lifts desktop card clicks | `hero_card_click` visits ÷ `hero_board` views on desktop, `layout = compact`. Was 27% | Above ~33%: keep compact; add images only if they don't push text back down | Flat: the block was not the limit — test proof under the hero (H36) |
-| H35 | Showing all three cards without a swipe lifts mobile card clicks | Same ratio on mobile. Was 15%, and the question bank card got 1 click | Above ~22% with cards 2–3 getting clicks: keep the list | Flat: phones route through the three buttons; consider dropping the board below them |
-| H36 | First-time visitors leave because nothing on the first screen says why to trust us | Share of homepage visits with no click. Was 25% | A proof line under the hero is the next test | Leave the hero alone |
-| H37 | Sending the course card to our own course page beats sending it to Topmate | `course_checkout_click` after a slot-2 `hero_card_click`. Was unmeasurable; the "Start Course" button route managed 5 of 11 | Around 40% or more reach checkout: keep it on-site | Much lower: the extra page costs more than the coupon gains — link the `/pay?coupon_code=` URL directly |
-| H38 | The three hero buttons and the three cards duplicate each other | Share of visits clicking either. Was 38% | If cards rise and buttons fall by the same amount, cut to one button | Both grow: they serve different visitors, keep both |
+| H35 | Putting the card title and offer on the first screen lifts desktop card clicks | `hero_card_click` visits ÷ `hero_board` views on desktop, `layout = compact`. Was 27% | Above ~33%: keep compact; add images only if they don't push text back down | Flat: the block was not the limit — test proof under the hero (H36) |
+| H36 | Showing all three cards without a swipe lifts mobile card clicks | Same ratio on mobile. Was 15%, and the question bank card got 1 click | Above ~22% with cards 2–3 getting clicks: keep the list | Flat: phones route through the three buttons; consider dropping the board below them |
+| H37 | First-time visitors leave because nothing on the first screen says why to trust us | Share of homepage visits with no click. Was 25% | A proof line under the hero is the next test | Leave the hero alone |
+| H38 | Sending the course card to our own course page beats sending it to Topmate | `course_checkout_click` after a slot-2 `hero_card_click`. Was unmeasurable; the "Start Course" button route managed 5 of 11 | Around 40% or more reach checkout: keep it on-site | Much lower: the extra page costs more than the coupon gains — link the `/pay?coupon_code=` URL directly |
+| H39 | The three hero buttons and the three cards duplicate each other | Share of visits clicking either. Was 38% | If cards rise and buttons fall by the same amount, cut to one button | Both grow: they serve different visitors, keep both |
 
 An A/B test is not possible at about 8 visits a day; these are before/after
 reads.
